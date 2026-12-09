@@ -9,11 +9,10 @@ from pypdf import PdfReader, PdfWriter
 
 app = FastAPI()
 
-# Mount /static only if the folder exists so startup never crashes
 if os.path.isdir("static"):
     app.mount("/static", StaticFiles(directory="static"), name="static")
 
-VALID_KEYS = {"PRO-CLIENT-01"}  # Add more license keys here
+VALID_KEYS = {"PRO-CLIENT-01"}
 
 @app.get("/", response_class=HTMLResponse)
 async def home():
@@ -39,7 +38,6 @@ async def split_pdf(
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Could not read PDF: {str(e)}")
 
-    # Check 5-page free limit unless valid Pro license key is entered
     key = license_key.strip()
     if len(reader.pages) > 5 and key not in VALID_KEYS:
         raise HTTPException(
@@ -47,17 +45,26 @@ async def split_pdf(
             detail=f"Free tier is limited to 5 pages (your file has {len(reader.pages)} pages). Enter a valid Pro License Key."
         )
 
+    # Flexible pattern: matches label followed by spaces, colons, #, or line breaks (\s*)
     escaped_kw = re.escape(keyword.strip())
-    pattern = rf"{escaped_kw}[:\s#-]+([A-Za-z0-9_-]+)"
+    pattern = rf"{escaped_kw}\s*[:#-]?\s*([A-Za-z0-9._-]+)"
 
     po_groups = []
     current_po = "UNKNOWN"
 
-    for page in reader.pages:
+    print(f"\n--- Processing {file.filename} ({len(reader.pages)} pages) | Keyword: '{keyword}' ---")
+
+    for page_idx, page in enumerate(reader.pages, start=1):
         text = page.extract_text() or ""
+        if not text.strip():
+            print(f"Page {page_idx}: [WARNING] No selectable text found (likely a scanned image PDF).")
+
         match = re.search(pattern, text, re.IGNORECASE)
         if match:
             current_po = match.group(1).strip()
+            print(f"Page {page_idx}: Matched PO -> {current_po}")
+        else:
+            print(f"Page {page_idx}: No match found (staying with -> {current_po})")
 
         if po_groups and po_groups[-1][0] == current_po:
             po_groups[-1][1].append(page)
@@ -82,6 +89,7 @@ async def split_pdf(
             out_pdf = io.BytesIO()
             writer.write(out_pdf)
             zf.writestr(filename, out_pdf.getvalue())
+            print(f"Created in ZIP: {filename} ({len(pages)} page(s))")
 
     zip_buffer.seek(0)
     return StreamingResponse(
