@@ -4,9 +4,13 @@ import re
 import zipfile
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pypdf import PdfReader, PdfWriter
 
 app = FastAPI(title="DocSplit Pro — PO & Invoice PDF Splitter")
+
+if os.path.isdir("static"):
+    app.mount("/static", StaticFiles(directory="static"), name="static")
 
 FREE_PAGE_LIMIT = 5
 
