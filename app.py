@@ -45,9 +45,15 @@ async def split_pdf(
             detail=f"Free tier is limited to 5 pages (your file has {len(reader.pages)} pages). Enter a valid Pro License Key."
         )
 
+    # Print Page 1 raw text to terminal so we can see the exact layout
+    page1_text = reader.pages[0].extract_text() or ""
+    print("\n================ PAGE 1 TEXT ================")
+    print(page1_text[:1500])
+    print("=============================================\n")
+
     escaped_kw = re.escape(keyword.strip())
-    # Skips optional words like "No", "Number", "#" and requires at least one digit (?=.*\d) in the PO code
-    pattern = rf"{escaped_kw}(?:\s*(?:No\.?|Number|#|:|-))*\s*(?=[A-Za-z0-9._-]*\d)([A-Za-z0-9._-]{{3,}})"
+    # Bridges across up to 120 characters (newlines/table headers) to find the first code containing digits
+    pattern = rf"{escaped_kw}[\s\S]{{0,120}}?(?<![A-Za-z0-9._-])(?=[A-Za-z0-9._-]*\d)([A-Za-z0-9._-]{{4,}})"
 
     po_groups = []
     current_po = "UNKNOWN"
@@ -57,6 +63,9 @@ async def split_pdf(
         match = re.search(pattern, text, re.IGNORECASE)
         if match:
             current_po = match.group(1).strip()
+            print(f"Page {page_idx}: Found -> {current_po}")
+        else:
+            print(f"Page {page_idx}: Not found -> staying with {current_po}")
 
         if po_groups and po_groups[-1][0] == current_po:
             po_groups[-1][1].append(page)
