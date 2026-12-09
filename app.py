@@ -45,26 +45,27 @@ async def split_pdf(
             detail=f"Free tier is limited to 5 pages (your file has {len(reader.pages)} pages). Enter a valid Pro License Key."
         )
 
-    # Flexible pattern: matches label followed by spaces, colons, #, or line breaks (\s*)
+    # Print Page 1 raw text to terminal for immediate diagnosis
+    page1_text = reader.pages[0].extract_text() or ""
+    print("\n================ PAGE 1 EXTRACTED TEXT ================")
+    print(repr(page1_text[:1000]))
+    print("=======================================================\n")
+
     escaped_kw = re.escape(keyword.strip())
-    pattern = rf"{escaped_kw}\s*[:#-]?\s*([A-Za-z0-9._-]+)"
+    # Allows up to 60 characters (for table headers/newlines) between the label and the PO number
+    pattern = rf"{escaped_kw}[\s\S]{{0,60}}?([A-Za-z0-9._-]{{4,}})"
 
     po_groups = []
     current_po = "UNKNOWN"
 
-    print(f"\n--- Processing {file.filename} ({len(reader.pages)} pages) | Keyword: '{keyword}' ---")
-
     for page_idx, page in enumerate(reader.pages, start=1):
         text = page.extract_text() or ""
-        if not text.strip():
-            print(f"Page {page_idx}: [WARNING] No selectable text found (likely a scanned image PDF).")
-
         match = re.search(pattern, text, re.IGNORECASE)
         if match:
             current_po = match.group(1).strip()
             print(f"Page {page_idx}: Matched PO -> {current_po}")
         else:
-            print(f"Page {page_idx}: No match found (staying with -> {current_po})")
+            print(f"Page {page_idx}: No match (staying with -> {current_po})")
 
         if po_groups and po_groups[-1][0] == current_po:
             po_groups[-1][1].append(page)
@@ -89,7 +90,6 @@ async def split_pdf(
             out_pdf = io.BytesIO()
             writer.write(out_pdf)
             zf.writestr(filename, out_pdf.getvalue())
-            print(f"Created in ZIP: {filename} ({len(pages)} page(s))")
 
     zip_buffer.seek(0)
     return StreamingResponse(
