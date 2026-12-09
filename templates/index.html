@@ -1,4 +1,82 @@
-<!-- Pricing Section -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocSplit Pro – Split Packing Lists & Invoices by PO Number</title>
+  <link rel="icon" type="image/png" href="/static/logo.png.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-6 py-2.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="/static/logo.png.png" alt="DocSplit Pro" class="h-16 sm:h-20 w-auto object-contain" />
+      </div>
+      <div class="flex items-center gap-4 text-sm">
+        <span class="text-slate-500 hidden sm:inline">In-Memory Processing &bull; Zero Files Stored</span>
+        <a href="#pricing" class="text-slate-700 hover:text-indigo-600 font-semibold transition">
+          Pricing
+        </a>
+        <a href="#pricing" class="bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold px-3.5 py-1.5 rounded-lg transition">
+          Upgrade to Pro
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Tool Section -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-6 py-12">
+    <div class="max-w-3xl mx-auto text-center mb-10">
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+        Split Bulk Packing Lists &amp; Invoices by PO Number
+      </h1>
+      <p class="mt-3 text-slate-600 text-base sm:text-lg">
+        Upload a multi-page PDF batch. We detect every <code class="bg-slate-200/70 px-1.5 py-0.5 rounded text-sm">Customer PO</code> (or any custom label), split the pages, rename each file automatically, and bundle them into one ZIP.
+      </p>
+    </div>
+
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+      <form id="splitForm" class="space-y-6">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2">1. Upload Multi-Page PDF</label>
+          <label for="pdfInput" class="block border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-indigo-500 transition cursor-pointer">
+            <input id="pdfInput" type="file" name="file" accept=".pdf" required class="hidden" />
+            <p id="fileLabel" class="text-sm font-semibold text-slate-700">Drag &amp; drop your PDF here, or click to browse</p>
+            <p class="text-xs text-slate-400 mt-1.5">Free tier: up to 5 pages per PDF &bull; Pro: unlimited pages</p>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">2. Label to Match</label>
+            <input type="text" name="keyword" value="Customer PO" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">3. Output Filename Suffix</label>
+            <input type="text" name="suffix" value="_PL" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            Pro License Key (Optional &mdash; Unlocks Unlimited Pages)
+          </label>
+          <input type="text" name="license_key" placeholder="Leave blank for 5-page free trial" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <button id="submitBtn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-xl shadow-sm transition cursor-pointer">
+          Split PDF &amp; Download ZIP
+        </button>
+
+        <div id="errorBox" class="hidden p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700"></div>
+        <div id="successBox" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800"></div>
+      </form>
+    </div>
+
+    <!-- Pricing Section -->
     <section id="pricing" class="mt-16">
       <div class="text-center mb-8">
         <h2 class="text-2xl font-extrabold text-slate-900">Simple Pricing for Operations Teams</h2>
@@ -66,3 +144,14 @@
         </div>
       </div>
     </section>
+  </main>
+
+  <!-- Footer with Legal Policies & Support Email -->
+  <footer class="bg-white border-t border-slate-200 py-8 text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        &copy; 2026 DocSplit Pro &bull; Automated Warehouse &amp; 3PL Document Splitting
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <button type="button" onclick="openPolicy('terms')" class="hover:text-indigo-600 underline cursor-pointer">Terms of Service</button>
+        <button type="button" onclick="openPolicy('privacy')" class="hover:text-indigo-600
