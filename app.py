@@ -17,19 +17,109 @@ if os.path.isdir("static"):
 
 VALID_KEYS = {"PRO-CLIENT-01"}
 
-def extract_page_text(pypdf_page, fitz_page):
-    # 1. Try normal digital text extraction first
-    text = pypdf_page.extract_text() or ""
-    if len(text.strip()) >= 15:
-        return text
+# Prioritized list of common reference labels across packing lists, invoices, BOLs, and manifests
+DEFAULT_REFERENCE_LABELS = [
+    r"Customer\s*P\.?O\.?(?:\s*(?:No\.?|Number|#))?",
+    r"Cust\.?\s*P\.?O\.?(?:\s*(?:No\.?|Number|#))?",
+    r"Purchase\s*Order(?:\s*(?:No\.?|Number|#))?",
+    r"P\.?O\.?\s*(?:No\.?|Number|#)",
+    r"Reference\s*(?:No\.?|Number|#|ID|Code)?",
+    r"Ref\.?\s*(?:No\.?|Number|#|ID|Code)",
+    r"Order\s*(?:No\.?|Number|#|ID)",
+    r"Invoice\s*(?:No\.?|Number|#)",
+    r"Inv\.?\s*(?:No\.?|Number|#)",
+    r"Shipment\s*(?:No\.?|Number|#|ID)",
+    r"Waybill\s*(?:No\.?|Number|#)?",
+    r"AWB\s*(?:No\.?|Number|#)?",
+    r"BOL\s*(?:No\.?|Number|#)?",
+    r"Bill\s*of\s*Lading\s*(?:No\.?|Number|#)?",
+    r"Consignment\s*(?:No\.?|Number|#)?",
+    r"Docket\s*(?:No\.?|Number|#)?",
+]
 
-    # 2. Fallback to OCR if the page is a scanned image
+
+def extract_page_text_ordered(fitz_page):
+    """
+    Extracts text sorted visually (top-to-bottom, left-to-right) so table columns
+    stay aligned with their values. Falls back to OCR for scanned image PDFs.
+    """
+    words = fitz_page.get_text("words")
+    if words and len(words) >= 5:
+        words.sort(key=lambda w: (round(w[1] / 6), w[0]))
+        lines = []
+        current_y = None
+        current_line = []
+        for w in words:
+            if current_y is None or abs(w[1] - current_y) <= 6:
+                current_line.append(w)
+                if current_y is None:
+                    current_y = w[1]
+            else:
+                current_line.sort(key=lambda item: item[0])
+                lines.append(" ".join(item[4] for item in current_line))
+                current_line = [w]
+                current_y = w[1]
+        if current_line:
+            current_line.sort(key=lambda item: item[0])
+            lines.append(" ".join(item[4] for item in current_line))
+        return "\n".join(lines)
+
+    plain = fitz_page.get_text("text") or ""
+    if len(plain.strip()) >= 15:
+        return plain
+
     pix = fitz_page.get_pixmap(dpi=200)
-    img_bytes = pix.tobytes("png")
-    result, _ = ocr_engine(img_bytes)
+    result, _ = ocr_engine(pix.tobytes("png"))
     if result:
         return "\n".join([line[1] for line in result])
     return ""
+
+
+def extract_matches_with_label_regex(text, label_regex):
+    """
+    Finds alphanumeric reference codes (containing at least one digit, length >= 3)
+    immediately following the given label regex on the same or next line.
+    """
+    pattern = rf"(?:{label_regex})\s*[:#=-]?\s*(?=[A-Za-z0-9._/-]*\d)([A-Za-z0-9._/-]{{3,}})"
+    matches = re.findall(pattern, text, re.IGNORECASE)
+
+    seen = set()
+    ordered = []
+    for m in matches:
+        clean = m.strip().strip(".,;:/-")
+        # Skip pure date patterns like 12/09/2026 or 2026-12-09
+        if re.fullmatch(r"\d{1,4}[/-]\d{1,2}[/-]\d{2,4}", clean):
+            continue
+        if len(clean) >= 3 and clean.upper() not in seen:
+            seen.add(clean.upper())
+            ordered.append(clean)
+    return ordered
+
+
+def find_references_on_page(text, custom_keyword=""):
+    """
+    If a custom keyword is entered (other than 'Auto' / blank), searches for that
+    keyword first. Otherwise, automatically tries all standard reference labels
+    in priority order until it finds matches on the page.
+    """
+    kw = (custom_keyword or "").strip()
+    is_auto = not kw or kw.lower() in {"auto", "auto-detect", "auto detect", "any"}
+
+    if not is_auto:
+        kw_parts = [re.escape(part) for part in kw.split()]
+        custom_regex = r"\s*".join(kw_parts)
+        found = extract_matches_with_label_regex(text, custom_regex)
+        if found:
+            return found
+
+    # Auto-detect across standard reference labels
+    for label_regex in DEFAULT_REFERENCE_LABELS:
+        found = extract_matches_with_label_regex(text, label_regex)
+        if found:
+            return found
+
+    return []
+
 
 @app.get("/", response_class=HTMLResponse)
 async def home():
@@ -37,10 +127,11 @@ async def home():
     with open(html_path, "r", encoding="utf-8") as f:
         return f.read()
 
+
 @app.post("/split")
 async def split_pdf(
     file: UploadFile = File(...),
-    keyword: str = Form("Customer PO"),
+    keyword: str = Form("Auto-Detect"),
     suffix: str = Form("_PL"),
     license_key: str = Form("")
 ):
@@ -63,41 +154,42 @@ async def split_pdf(
             detail=f"Free tier is limited to 5 pages (your file has {len(reader.pages)} pages). Enter a valid Pro License Key."
         )
 
-    # Allow flexible spacing between words in the keyword (e.g., "Customer PO" or "CustomerPO")
-    kw_parts = [re.escape(part) for part in keyword.strip().split()]
-    flexible_kw = r"\s*".join(kw_parts)
-    pattern = rf"{flexible_kw}[\s\S]{{0,120}}?(?<![A-Za-z0-9._-])(?=[A-Za-z0-9._-]*\d)([A-Za-z0-9._-]{{4,}})"
-
     po_groups = []
-    current_po = "UNKNOWN"
+    current_ref = "UNKNOWN"
 
     for page_idx in range(len(reader.pages)):
-        text = extract_page_text(reader.pages[page_idx], fitz_doc[page_idx])
+        text = extract_page_text_ordered(fitz_doc[page_idx])
+        found_refs = find_references_on_page(text, keyword)
 
-        if page_idx == 0:
-            print("\n================ PAGE 1 DETECTED TEXT ================")
-            print(text[:1500])
-            print("======================================================\n")
-
-        match = re.search(pattern, text, re.IGNORECASE)
-        if match:
-            current_po = match.group(1).strip()
-            print(f"Page {page_idx + 1}: Matched PO -> {current_po}")
+        if not found_refs:
+            # Continuation page with no new reference -> attach to current reference
+            if po_groups and po_groups[-1][0] == current_ref:
+                po_groups[-1][1].append(reader.pages[page_idx])
+            else:
+                po_groups.append((current_ref, [reader.pages[page_idx]]))
+        elif len(found_refs) == 1:
+            current_ref = found_refs[0]
+            if po_groups and po_groups[-1][0] == current_ref:
+                po_groups[-1][1].append(reader.pages[page_idx])
+            else:
+                po_groups.append((current_ref, [reader.pages[page_idx]]))
         else:
-            print(f"Page {page_idx + 1}: No match (staying with -> {current_po})")
-
-        if po_groups and po_groups[-1][0] == current_po:
-            po_groups[-1][1].append(reader.pages[page_idx])
-        else:
-            po_groups.append((current_po, [reader.pages[page_idx]]))
+            # Multiple distinct references on the same physical page
+            for ref in found_refs:
+                current_ref = ref
+                if po_groups and po_groups[-1][0] == current_ref:
+                    po_groups[-1][1].append(reader.pages[page_idx])
+                else:
+                    po_groups.append((current_ref, [reader.pages[page_idx]]))
 
     zip_buffer = io.BytesIO()
     used_names = {}
+    clean_suffix = re.sub(r'[\\/*?:"<>|]', "", suffix or "")
 
     with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-        for po_num, pages in po_groups:
-            clean_po = re.sub(r'[\\/*?:"<>|]', "", po_num)
-            base_name = f"{clean_po}{suffix}"
+        for ref_num, pages in po_groups:
+            clean_ref = re.sub(r'[\\/*?:"<>|]', "_", ref_num)
+            base_name = f"{clean_ref}{clean_suffix}"
             count = used_names.get(base_name, 0)
             used_names[base_name] = count + 1
             filename = f"{base_name}.pdf" if count == 0 else f"{base_name}_{count}.pdf"
@@ -114,5 +206,5 @@ async def split_pdf(
     return StreamingResponse(
         zip_buffer,
         media_type="application/zip",
-        headers={"Content-Disposition": 'attachment; filename="split_pos.zip"'}
+        headers={"Content-Disposition": 'attachment; filename="split_documents.zip"'}
     )
