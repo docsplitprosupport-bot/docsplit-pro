@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DocSplit Pro — Split Packing Lists & Invoices by PO Number</title>
- <link rel="icon" type="image/png" href="/static/logo.png" />
+  <title>DocSplit Pro – Split Packing Lists & Invoices by PO Number</title>
+  <link rel="icon" type="image/png" href="/static/logo.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
   <!-- Navbar -->
   <header class="bg-white border-b border-slate-200">
-<div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
       <div class="flex items-center gap-3">
         <img src="/static/logo.png" alt="DocSplit Pro" class="h-10 w-auto object-contain" />
       </div>
@@ -23,88 +24,79 @@
     </div>
   </header>
 
-  <!-- Main Tool -->
-  <main class="flex-1 max-w-3xl w-full mx-auto px-6 py-12">
-    <div class="text-center mb-8">
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mb-3">
-        Split Bulk Packing Lists & Invoices by PO Number
+  <!-- Main Tool Section -->
+  <main class="flex-grow max-w-3xl w-full mx-auto px-6 py-12">
+    <div class="text-center mb-10">
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+        Split Bulk Packing Lists &amp; Invoices by PO Number
       </h1>
-      <p class="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto">
-        Upload a multi-page PDF batch. We detect every <code class="bg-slate-200 px-1.5 py-0.5 rounded text-sm">Customer PO</code> (or any custom label), split the pages, rename each file automatically, and bundle them into one ZIP.
+      <p class="mt-3 text-slate-600 text-base sm:text-lg">
+        Upload a multi-page PDF batch. We detect every <code class="bg-slate-200/70 px-1.5 py-0.5 rounded text-sm">Customer PO</code> (or any custom label), split the pages, rename each file automatically, and bundle them into one ZIP.
       </p>
     </div>
 
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
-      <form id="splitForm" class="space-y-6">
-
-        <!-- Upload Box -->
+      <form action="/split" method="POST" enctype="multipart/form-data" class="space-y-6">
         <div>
           <label class="block text-sm font-semibold text-slate-700 mb-2">1. Upload Multi-Page PDF</label>
-          <div id="dropZone"
-               class="border-2 border-dashed border-slate-300 hover:border-indigo-500 transition rounded-xl p-8 text-center cursor-pointer bg-slate-50">
-            <input type="file" id="pdfInput" name="file" accept=".pdf,application/pdf" class="hidden" required />
-            <p class="text-slate-700 font-medium" id="fileLabel">
-              Drag & drop your PDF here, or <span class="text-indigo-600 underline">browse</span>
-            </p>
-            <p class="text-xs text-slate-400 mt-1">Free tier: up to 5 pages per PDF &bull; Pro: unlimited pages</p>
+          <div class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-indigo-500 transition">
+            <input type="file" name="pdf_file" accept=".pdf" required class="block w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
+            <p class="text-xs text-slate-400 mt-2">Free tier: up to 5 pages per PDF &bull; Pro: unlimited pages</p>
           </div>
         </div>
 
-        <!-- Rules -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="keyword" class="block text-sm font-semibold text-slate-700 mb-1">
-              2. Label to Match
-            </label>
-            <input type="text" id="keyword" name="keyword" value="Customer PO" required
-                   class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">2. Label to Match</label>
+            <input type="text" name="po_label" value="Customer PO" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-
           <div>
-            <label for="suffix" class="block text-sm font-semibold text-slate-700 mb-1">
-              3. Output Filename Suffix
-            </label>
-            <input type="text" id="suffix" name="suffix" value="_PL"
-                   class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">3. Output Filename Suffix</label>
+            <input type="text" name="suffix" value="_PL" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
 
-        <!-- Optional Pro Key -->
-        <div class="pt-2 border-t border-slate-100">
-          <label for="licenseKey" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
-            Pro License Key (Optional — Unlocks Unlimited Pages)
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            Pro License Key (Optional &mdash; Unlocks Unlimited Pages)
           </label>
-          <input type="text" id="licenseKey" name="license_key" placeholder="Leave blank for 5-page free trial"
-                 class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input type="text" name="license_key" placeholder="Leave blank for 5-page free trial" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
-        <button type="submit" id="submitBtn"
-                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-xl shadow-sm transition disabled:opacity-50">
-          Split PDF & Download ZIP
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-xl shadow-sm transition cursor-pointer">
+          Split PDF &amp; Download ZIP
         </button>
-      </form>
 
-      <div id="statusBox" class="hidden mt-6 p-4 rounded-xl border text-sm"></div>
+        {% if error %}
+        <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+          {{ error }} <a href="#pricing" class="underline font-semibold ml-1">View Pro Plan &rarr;</a>
+        </div>
+        {% endif %}
+      </form>
     </div>
 
     <!-- Pricing Section -->
-    <section id="pricing" class="mt-14">
-      <h2 class="text-2xl font-bold text-center text-slate-900 mb-2">Simple Pricing for Operations Teams</h2>
-      <p class="text-center text-slate-500 text-sm mb-8">Start free, upgrade when you process full-scale batches</p>
+    <section id="pricing" class="mt-16">
+      <div class="text-center mb-8">
+        <h2 class="text-2xl font-extrabold text-slate-900">Simple Pricing for Operations Teams</h2>
+        <p class="text-slate-600 text-sm mt-1">Start free, upgrade when you process full-scale batches</p>
+      </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Starter -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 flex flex-col justify-between">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
           <div>
-            <div class="text-sm font-semibold text-slate-500">Starter</div>
-            <div class="text-3xl font-extrabold mt-1">₹0 <span class="text-sm font-normal text-slate-500">/ forever</span></div>
+            <span class="text-sm font-semibold text-slate-600">Starter</span>
+            <div class="text-3xl font-extrabold mt-1">$0 <span class="text-sm font-normal text-slate-500">/ forever</span></div>
             <ul class="mt-4 space-y-2 text-sm text-slate-600">
               <li>&bull; Up to 5 pages per PDF batch</li>
-              <li>&bull; Custom label & suffix rules</li>
+              <li>&bull; Custom label &amp; suffix rules</li>
               <li>&bull; Instant ZIP download</li>
             </ul>
           </div>
-          <div class="mt-6 text-xs text-center text-slate-400 font-medium">No signup or card required</div>
+          <div class="mt-6 text-center py-2.5 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold">
+            No signup or card required
+          </div>
         </div>
 
         <!-- Pro -->
@@ -115,101 +107,26 @@
               <span class="text-xs bg-indigo-100 text-indigo-700 font-semibold px-2 py-0.5 rounded-full">Most Popular</span>
             </div>
             <div class="text-3xl font-extrabold mt-1">$19 <span class="text-sm font-normal text-slate-500">/ 30 days</span></div>
-          <p class="text-xs text-slate-500 mt-1">Billed as ₹999 INR &bull; All US corporate &amp; personal cards accepted</p>
-          <ul class="mt-4 space-y-2 text-sm text-slate-600">
-            <li>&bull; <strong>Unlimited pages</strong> per PDF batch</li>
-            <li>&bull; Multi-page PO grouping</li>
-            <li>&bull; Zero data retention (in-memory only)</li>
-            <li>&bull; International Cards (Visa, Mastercard, Amex) &amp; UPI</li>
-          </ul>
-        </div>
-        <a href="https://rzp.io/rzp/gcDB1apP" target="_blank" rel="noopener noreferrer"
-           class="mt-6 block text-center w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">
-          Get Pro License Key ($19 / ₹999)
-        </a>
+            <p class="text-xs text-slate-500 mt-1">Billed as ₹999 INR &bull; All US corporate &amp; personal cards accepted</p>
+            <ul class="mt-4 space-y-2 text-sm text-slate-600">
+              <li>&bull; <strong>Unlimited pages</strong> per PDF batch</li>
+              <li>&bull; Multi-page PO grouping</li>
+              <li>&bull; Zero data retention (in-memory only)</li>
+              <li>&bull; International Cards (Visa, Mastercard, Amex) &amp; UPI</li>
+            </ul>
+          </div>
+          <a href="https://rzp.io/rzp/gcDB1apP" target="_blank" rel="noopener noreferrer"
+             class="mt-6 block text-center w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">
+            Get Pro License Key ($19 / ₹999)
+          </a>
         </div>
       </div>
     </section>
   </main>
 
-  <script>
-    const dropZone = document.getElementById("dropZone");
-    const pdfInput = document.getElementById("pdfInput");
-    const fileLabel = document.getElementById("fileLabel");
-    const licenseInput = document.getElementById("licenseKey");
-    const form = document.getElementById("splitForm");
-    const submitBtn = document.getElementById("submitBtn");
-    const statusBox = document.getElementById("statusBox");
+  <footer class="border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+    &copy; 2026 DocSplit Pro &bull; Automated Warehouse &amp; 3PL Document Splitting
+  </footer>
 
-    const savedKey = localStorage.getItem("docsplit_pro_key");
-    if (savedKey) licenseInput.value = savedKey;
-    licenseInput.addEventListener("change", () => {
-      localStorage.setItem("docsplit_pro_key", licenseInput.value.trim());
-    });
-
-    dropZone.addEventListener("click", () => pdfInput.click());
-    pdfInput.addEventListener("change", () => {
-      if (pdfInput.files.length > 0) fileLabel.textContent = `Selected: ${pdfInput.files[0].name}`;
-    });
-    dropZone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropZone.classList.add("border-indigo-500", "bg-indigo-50");
-    });
-    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("border-indigo-500", "bg-indigo-50"));
-    dropZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropZone.classList.remove("border-indigo-500", "bg-indigo-50");
-      if (e.dataTransfer.files.length > 0) {
-        pdfInput.files = e.dataTransfer.files;
-        fileLabel.textContent = `Selected: ${e.dataTransfer.files[0].name}`;
-      }
-    });
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!pdfInput.files.length) return;
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Processing PDF...";
-      statusBox.className = "mt-6 p-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-sm";
-      statusBox.textContent = "Reading pages and splitting by PO number...";
-
-      try {
-        const formData = new FormData(form);
-        const response = await fetch("/api/split", { method: "POST", body: formData });
-
-        if (!response.ok) {
-          const err = await response.json();
-          throw new Error(err.detail || "Failed to process PDF.");
-        }
-
-        const splitCount = response.headers.get("X-Split-Count") || "your";
-        const totalPages = response.headers.get("X-Total-Pages") || "";
-        const preview = response.headers.get("X-Generated-Files") || "";
-
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "Split_PO_Documents.zip";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.URL.revokeObjectURL(url);
-
-        statusBox.className = "mt-6 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-sm";
-        statusBox.innerHTML = `
-          <div class="font-semibold">Done! Split ${totalPages} page(s) into ${splitCount} file(s).</div>
-          <div class="text-xs mt-1 text-emerald-700">Files included: ${preview}</div>
-        `;
-      } catch (err) {
-        statusBox.className = "mt-6 p-4 rounded-xl border border-red-200 bg-red-50 text-red-800 text-sm";
-        statusBox.innerHTML = `${err.message} <a href="#pricing" class="underline font-semibold ml-1">View Pro Plan &rarr;</a>`;
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Split PDF & Download ZIP";
-      }
-    });
-  </script>
 </body>
 </html>
