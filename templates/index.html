@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DocSplit Pro – Split Packing Lists & Invoices by PO Number</title>
-  <link rel="icon" type="image/png" href="/static/logo.png.png" />
+  <title>DocSplit Pro – Split Packing Lists &amp; Invoices by PO Number</title>
+  <!-- Ensure your file in /static/ is named logo.png (or change back to logo.png.png if named with double extension) -->
+  <link rel="icon" type="image/png" href="/static/logo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
@@ -13,7 +14,7 @@
   <header class="bg-white border-b border-slate-200">
     <div class="max-w-5xl mx-auto px-6 py-2.5 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <img src="/static/logo.png.png" alt="DocSplit Pro" class="h-16 sm:h-20 w-auto object-contain" />
+        <img src="/static/logo.png" alt="DocSplit Pro" class="h-16 sm:h-20 w-auto object-contain" />
       </div>
       <div class="flex items-center gap-4 text-sm">
         <span class="text-slate-500 hidden sm:inline">In-Memory Processing &bull; Zero Files Stored</span>
@@ -39,11 +40,11 @@
     </div>
 
     <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
-      <form id="splitForm" class="space-y-6">
+      <form id="splitForm" class="space-y-6" novalidate>
         <div>
           <label class="block text-sm font-semibold text-slate-700 mb-2">1. Upload Multi-Page PDF</label>
-          <label for="pdfInput" class="block border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-indigo-500 transition cursor-pointer">
-            <input id="pdfInput" type="file" name="file" accept=".pdf" required class="hidden" />
+          <label id="dropZone" for="pdfInput" class="block border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-indigo-500 transition cursor-pointer">
+            <input id="pdfInput" type="file" name="file" accept=".pdf,application/pdf" class="hidden" />
             <p id="fileLabel" class="text-sm font-semibold text-slate-700">Drag &amp; drop your PDF here, or click to browse</p>
             <p class="text-xs text-slate-400 mt-1.5">Free tier: up to 5 pages per PDF &bull; Pro: unlimited pages</p>
           </label>
@@ -51,23 +52,23 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">2. Label to Match</label>
-            <input type="text" name="keyword" value="Customer PO" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label for="keywordInput" class="block text-sm font-semibold text-slate-700 mb-1.5">2. Label to Match</label>
+            <input id="keywordInput" type="text" name="keyword" value="Customer PO" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">3. Output Filename Suffix</label>
-            <input type="text" name="suffix" value="_PL" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label for="suffixInput" class="block text-sm font-semibold text-slate-700 mb-1.5">3. Output Filename Suffix</label>
+            <input id="suffixInput" type="text" name="suffix" value="_PL" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+          <label for="licenseInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
             Pro License Key (Optional &mdash; Unlocks Unlimited Pages)
           </label>
-          <input type="text" name="license_key" placeholder="Leave blank for 5-page free trial" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="licenseInput" type="text" name="license_key" placeholder="Leave blank for 5-page free trial" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
-        <button id="submitBtn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-xl shadow-sm transition cursor-pointer">
+        <button id="submitBtn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold py-3 px-6 rounded-xl shadow-sm transition cursor-pointer">
           Split PDF &amp; Download ZIP
         </button>
 
@@ -137,7 +138,8 @@
               <li>&bull; Priority label &amp; format support</li>
             </ul>
           </div>
-        <a href="https://rzp.io/rzp/bcVmbFPK" target="_blank" rel="noopener noreferrer"
+          <!-- Replace href below with your dedicated $149 Razorpay link if separate from the $19 link -->
+          <a href="https://rzp.io/rzp/bcVmbFPK" target="_blank" rel="noopener noreferrer"
              class="mt-6 block text-center w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">
             Get Annual Pass ($149 / yr)
           </a>
@@ -154,4 +156,190 @@
       </div>
       <div class="flex flex-wrap items-center justify-center gap-4">
         <button type="button" onclick="openPolicy('terms')" class="hover:text-indigo-600 underline cursor-pointer">Terms of Service</button>
-        <button type="button" onclick="openPolicy('privacy')" class="hover:text-indigo-600
+        <button type="button" onclick="openPolicy('privacy')" class="hover:text-indigo-600 underline cursor-pointer">Privacy Policy</button>
+        <button type="button" onclick="openPolicy('refund')" class="hover:text-indigo-600 underline cursor-pointer">Refund Policy</button>
+        <a href="mailto:support@docsplitpro.com" class="hover:text-indigo-600 underline">support@docsplitpro.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Policy Modal -->
+  <div id="policyModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4" onclick="if(event.target===this) closePolicy()">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="policyTitle" class="text-lg font-bold text-slate-900">Policy</h3>
+        <button type="button" onclick="closePolicy()" aria-label="Close modal" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div id="policyBody" class="mt-4 text-sm text-slate-600 space-y-2 leading-relaxed"></div>
+      <div class="mt-6 text-right">
+        <button type="button" onclick="closePolicy()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-lg text-sm cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const pdfInput = document.getElementById("pdfInput");
+    const dropZone = document.getElementById("dropZone");
+    const fileLabel = document.getElementById("fileLabel");
+    const splitForm = document.getElementById("splitForm");
+    const keywordInput = document.getElementById("keywordInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const errorBox = document.getElementById("errorBox");
+    const successBox = document.getElementById("successBox");
+
+    let selectedFile = null;
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove("hidden");
+      successBox.classList.add("hidden");
+    }
+
+    function showSuccess(msg) {
+      successBox.textContent = msg;
+      successBox.classList.remove("hidden");
+      errorBox.classList.add("hidden");
+    }
+
+    function setFile(file) {
+      if (!file) return;
+      if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+        showError("Please upload a valid .pdf file.");
+        return;
+      }
+      selectedFile = file;
+      errorBox.classList.add("hidden");
+      fileLabel.textContent = `Selected: ${file.name}`;
+      fileLabel.classList.add("text-indigo-600");
+    }
+
+    // Handle file picker selection
+    pdfInput.addEventListener("change", () => {
+      if (pdfInput.files.length > 0) {
+        setFile(pdfInput.files[0]);
+      }
+    });
+
+    // Prevent browser from opening dropped PDFs anywhere on the window
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => e.preventDefault());
+
+    // Drag & drop styling and capture
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("border-indigo-500", "bg-indigo-50/30");
+    });
+
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("border-indigo-500", "bg-indigo-50/30");
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("border-indigo-500", "bg-indigo-50/30");
+      if (e.dataTransfer.files.length > 0) {
+        setFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    // Submit form via fetch to /split and download returned ZIP
+    splitForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.classList.add("hidden");
+      successBox.classList.add("hidden");
+
+      if (!selectedFile) {
+        showError("Please select or drop a PDF file first.");
+        return;
+      }
+
+      if (!keywordInput.value.trim()) {
+        showError("Please enter a label to match (e.g., Customer PO).");
+        keywordInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Splitting PDF...";
+
+      try {
+        const formData = new FormData(splitForm);
+        formData.set("file", selectedFile);
+
+        const response = await fetch("/split", {
+          method: "POST",
+          body: formData
+        });
+
+        if (!response.ok) {
+          let message = `Server error (${response.status}). Could not split PDF.`;
+          try {
+            const errData = await response.json();
+            message = errData.detail || errData.error || message;
+          } catch (_) {}
+          throw new Error(message);
+        }
+
+        // Use filename from Content-Disposition header if provided by backend
+        let downloadName = "split_pos.zip";
+        const disposition = response.headers.get("Content-Disposition");
+        if (disposition) {
+          const match = disposition.match(/filename\*?=(?:UTF-8''|")?([^";\n]+)/i);
+          if (match && match[1]) {
+            downloadName = decodeURIComponent(match[1].replace(/"/g, "").trim());
+          }
+        }
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = downloadName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+
+        showSuccess(`Done! Your split POs have been downloaded as ${downloadName}.`);
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Split PDF & Download ZIP";
+      }
+    });
+
+    // Legal policy modal handlers
+    const policies = {
+      terms: {
+        title: "Terms of Service",
+        body: "DocSplit Pro provides automated in-memory PDF splitting and renaming tools. You retain full ownership of all uploaded documents. Do not upload unlawful content or attempt to bypass page limits."
+      },
+      privacy: {
+        title: "Privacy Policy",
+        body: "All uploaded PDFs are processed strictly in memory and are immediately discarded after generating your ZIP archive. Zero files or customer PO data are written to disk or retained on our servers."
+      },
+      refund: {
+        title: "Refund Policy",
+        body: "30-Day and Annual passes are one-time non-recurring purchases. If a license key fails to function as described, contact support@docsplitpro.com within 7 days of purchase for a full refund."
+      }
+    };
+
+    function openPolicy(type) {
+      const item = policies[type];
+      if (!item) return;
+      document.getElementById("policyTitle").textContent = item.title;
+      document.getElementById("policyBody").textContent = item.body;
+      document.getElementById("policyModal").classList.remove("hidden");
+    }
+
+    function closePolicy() {
+      document.getElementById("policyModal").classList.add("hidden");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closePolicy();
+    });
+  </script>
+</body>
+</html>
