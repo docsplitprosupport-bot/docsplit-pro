@@ -26,7 +26,7 @@
       <div class="flex items-center gap-3 text-xs text-slate-400">
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          100% Local Browser Processing
+          Local Browser Processing
         </span>
       </div>
     </div>
@@ -34,45 +34,13 @@
 
   <!-- Main Workspace -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10">
-    <div class="text-center max-w-2xl mx-auto mb-10">
+    <div class="text-center max-w-2xl mx-auto mb-8">
       <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">
-        Split Bulk PDFs by PO or Reference Number
+        Split Bulk PDFs by Customer PO or Reference
       </h1>
       <p class="text-slate-400 text-sm sm:text-base">
-        Upload multi-page packing lists, invoices, or BOLs. Pages are grouped and renamed automatically in your browser—files never leave your computer.
+        Drop multi-page packing lists, invoices, or BOLs below. Pages are automatically split and named by PO number right in your browser.
       </p>
-    </div>
-
-    <!-- Configuration Bar -->
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div>
-        <label for="prefixInput" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-          Reference Prefix (Optional)
-        </label>
-        <input
-          id="prefixInput"
-          type="text"
-          placeholder="e.g. PO, INV, SO (or leave blank)"
-          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-        />
-      </div>
-      <div>
-        <label for="regexInput" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">
-          Match Pattern (Regex)
-        </label>
-        <input
-          id="regexInput"
-          type="text"
-          value="(?:PO|P\.O\.|Order|Invoice|INV|Ref)[#:\s-]*([A-Z0-9-]{4,20})"
-          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:outline-none focus:border-indigo-500"
-        />
-      </div>
-      <div class="flex flex-col justify-end">
-        <label class="inline-flex items-center gap-2.5 text-sm text-slate-300 cursor-pointer py-2">
-          <input id="groupConsecutive" type="checkbox" checked class="w-4 h-4 rounded bg-slate-950 border-slate-700 text-indigo-600 focus:ring-indigo-500" />
-          <span>Attach continuation pages without PO</span>
-        </label>
-      </div>
     </div>
 
     <!-- Dropzone -->
@@ -88,6 +56,48 @@
       </div>
       <p class="text-base font-semibold text-white mb-1">Drop your bulk PDF here, or click to browse</p>
       <p class="text-xs text-slate-400">Supports multi-page packing lists, customs invoices, and manifests</p>
+    </div>
+
+    <!-- Collapsible Advanced Settings -->
+    <div class="mt-4">
+      <details class="group bg-slate-900/60 border border-slate-800 rounded-xl">
+        <summary class="list-none px-4 py-3 text-xs font-medium text-slate-400 hover:text-slate-200 cursor-pointer flex items-center justify-between select-none">
+          <span>Advanced Settings (Custom Filename Prefix &amp; Match Pattern)</span>
+          <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </summary>
+        <div class="px-4 pb-4 pt-2 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="prefixInput" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">
+              Filename Prefix (Optional)
+            </label>
+            <input
+              id="prefixInput"
+              type="text"
+              placeholder="e.g. PO, INV (or leave blank)"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+          <div>
+            <label for="regexInput" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">
+              Match Pattern (Regex)
+            </label>
+            <input
+              id="regexInput"
+              type="text"
+              value="\b(?:Customer\s*PO|P\.?O\.?\s*(?:Number|No|#)?|Order\s*(?:No|#)|Invoice\s*(?:No|#)|INV|Ref)[#:\s-]*([A-Z0-9-]{5,20})"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+          <div class="flex flex-col justify-end">
+            <label class="inline-flex items-center gap-2.5 text-sm text-slate-300 cursor-pointer py-2">
+              <input id="groupConsecutive" type="checkbox" checked class="w-4 h-4 rounded bg-slate-950 border-slate-700 text-indigo-600 focus:ring-indigo-500" />
+              <span>Attach continuation pages without PO</span>
+            </label>
+          </div>
+        </div>
+      </details>
     </div>
 
     <!-- Status / Progress -->
@@ -112,7 +122,7 @@
             type="button"
             class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition"
           >
-            Re-scan with Current Pattern
+            Re-scan
           </button>
           <button
             id="downloadZipBtn"
