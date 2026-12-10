@@ -3,342 +3,371 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DocSplit Pro – Split Packing Lists &amp; Invoices by PO Number</title>
-  <!-- Ensure your file in /static/ is named logo.png (or change back to logo.png.png if named with double extension) -->
-  <link rel="icon" type="image/png" href="/static/logo.png" />
+  <title>DocSplit Pro — Split & Auto-Rename PDFs in Seconds</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-  <!-- Navbar -->
+  <!-- Minimal Header -->
   <header class="bg-white border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-6 py-2.5 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <img src="/static/logo.png" alt="DocSplit Pro" class="h-16 sm:h-20 w-auto object-contain" />
-      </div>
-      <div class="flex items-center gap-4 text-sm">
-        <span class="text-slate-500 hidden sm:inline">In-Memory Processing &bull; Zero Files Stored</span>
-        <a href="#pricing" class="text-slate-700 hover:text-indigo-600 font-semibold transition">
-          Pricing
-        </a>
-        <a href="#pricing" class="bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold px-3.5 py-1.5 rounded-lg transition">
-          Upgrade to Pro
-        </a>
-      </div>
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5 font-bold text-xl tracking-tight text-slate-900">
+        <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm font-extrabold">DS</span>
+        DocSplit <span class="text-indigo-600">Pro</span>
+      </a>
+      <nav class="flex items-center gap-5 text-sm font-medium text-slate-600">
+        <a href="#pricing" class="hover:text-indigo-600">Pricing</a>
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full text-xs font-semibold">
+          ● Zero-Retention Memory
+        </span>
+      </nav>
     </div>
   </header>
 
-  <!-- Main Tool Section -->
-  <main class="flex-grow max-w-5xl w-full mx-auto px-6 py-12">
-    <div class="max-w-3xl mx-auto text-center mb-10">
+  <!-- Main Workspace (iLovePDF Clean Style) -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-10">
+    <div class="text-center mb-8">
       <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-        Split Bulk Packing Lists &amp; Invoices by PO Number
+        Split &amp; Auto-Rename PDFs by PO Number
       </h1>
-      <p class="mt-3 text-slate-600 text-base sm:text-lg">
-        Upload a multi-page PDF batch. We detect every <code class="bg-slate-200/70 px-1.5 py-0.5 rounded text-sm">Customer PO</code> (or any custom label), split the pages, rename each file automatically, and bundle them into one ZIP.
+      <p class="text-slate-600 mt-2.5 text-base sm:text-lg">
+        Drop a multi-page packing list, invoice, or BOL batch. Get individually named PDFs in a ZIP in 3 seconds.
       </p>
     </div>
 
-    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
-      <form id="splitForm" class="space-y-6" novalidate>
-        <div>
-          <label class="block text-sm font-semibold text-slate-700 mb-2">1. Upload Multi-Page PDF</label>
-          <label id="dropZone" for="pdfInput" class="block border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-indigo-500 transition cursor-pointer">
-            <input id="pdfInput" type="file" name="file" accept=".pdf,application/pdf" class="hidden" />
-            <p id="fileLabel" class="text-sm font-semibold text-slate-700">Drag &amp; drop your PDF here, or click to browse</p>
-            <p class="text-xs text-slate-400 mt-1.5">Free tier: up to 5 pages per PDF &bull; Pro: unlimited pages</p>
-          </label>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="keywordInput" class="block text-sm font-semibold text-slate-700 mb-1.5">2. Label to Match</label>
-            <input id="keywordInput" type="text" name="keyword" value="Customer PO" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <div>
-            <label for="suffixInput" class="block text-sm font-semibold text-slate-700 mb-1.5">3. Output Filename Suffix</label>
-            <input id="suffixInput" type="text" name="suffix" value="_PL" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-        </div>
-
-        <div>
-          <label for="licenseInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-            Pro License Key (Optional &mdash; Unlocks Unlimited Pages)
-          </label>
-          <input id="licenseInput" type="text" name="license_key" placeholder="Leave blank for 5-page free trial" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-
-        <button id="submitBtn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold py-3 px-6 rounded-xl shadow-sm transition cursor-pointer">
-          Split PDF &amp; Download ZIP
-        </button>
-
-        <div id="errorBox" class="hidden p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700"></div>
-        <div id="successBox" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800"></div>
-      </form>
+    <!-- Step 1: Big Clean Dropzone -->
+    <div id="dropZone"
+         class="bg-white border-2 border-dashed border-indigo-300 hover:border-indigo-600 rounded-2xl p-10 text-center transition cursor-pointer shadow-sm">
+      <input id="pdfInput" type="file" accept="application/pdf,.pdf" class="hidden" />
+      <button type="button" id="selectBtn"
+              class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-md transition">
+        Select PDF file
+      </button>
+      <p id="fileLabel" class="text-sm text-slate-500 mt-3 font-medium">
+        or drag &amp; drop your PDF anywhere in this box
+      </p>
+      <p class="text-xs text-slate-400 mt-1">
+        Free up to 5 pages &bull; Processed in RAM &amp; immediately discarded
+      </p>
     </div>
 
-    <!-- Pricing Section -->
-    <section id="pricing" class="mt-16">
-      <div class="text-center mb-8">
-        <h2 class="text-2xl font-extrabold text-slate-900">Simple Pricing for Operations Teams</h2>
-        <p class="text-slate-600 text-sm mt-1">Start free, upgrade when you process full-scale batches</p>
+    <!-- Step 2: Options & Live Preview (Revealed automatically when PDF is selected) -->
+    <div id="workspaceCard" class="hidden mt-6 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
+
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button type="button" data-mode="by_label"
+                class="mode-btn border-2 border-indigo-600 bg-indigo-50/60 text-left p-3.5 rounded-xl">
+          <div class="font-bold text-sm text-indigo-950">Smart Split &amp; Rename by Label</div>
+          <div class="text-xs text-slate-600 mt-0.5">Group pages by Customer PO, Invoice #, or Order ID</div>
+        </button>
+        <button type="button" data-mode="every_page"
+                class="mode-btn border border-slate-200 hover:border-slate-300 text-left p-3.5 rounded-xl">
+          <div class="font-bold text-sm text-slate-900">Split Every Page</div>
+          <div class="text-xs text-slate-600 mt-0.5">1 page per PDF with custom prefix/suffix naming</div>
+        </button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Starter -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div>
-            <span class="text-sm font-semibold text-slate-600">Starter</span>
-            <div class="text-3xl font-extrabold mt-1">$0 <span class="text-sm font-normal text-slate-500">/ forever</span></div>
-            <ul class="mt-4 space-y-2 text-sm text-slate-600">
-              <li>&bull; Up to 5 pages per PDF batch</li>
-              <li>&bull; Custom label &amp; suffix rules</li>
-              <li>&bull; Instant ZIP download</li>
-            </ul>
-          </div>
-          <div class="mt-6 text-center py-2.5 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold">
-            No signup or card required
-          </div>
+      <!-- Label & Naming Controls -->
+      <div id="labelControls" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            Label to Match Inside PDF
+          </label>
+          <input id="labelInput" type="text" value="Customer PO"
+                 class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-indigo-600" />
+          <div id="detectedChips" class="flex flex-wrap gap-1.5 mt-2"></div>
         </div>
 
-        <!-- Pro 30-Day -->
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-semibold text-indigo-600">Pro Dispatcher (30-Day Pass)</span>
-            </div>
-            <div class="text-3xl font-extrabold mt-1">$19 <span class="text-sm font-normal text-slate-500">/ 30 days</span></div>
-            <p class="text-xs text-slate-500 mt-1">One-time pass &bull; All US corporate &amp; personal cards accepted</p>
-            <ul class="mt-4 space-y-2 text-sm text-slate-600">
-              <li>&bull; <strong>Unlimited pages</strong> per PDF batch</li>
-              <li>&bull; Multi-page PO grouping</li>
-              <li>&bull; Zero data retention (in-memory only)</li>
-              <li>&bull; International Cards (Visa, Mastercard, Amex)</li>
-            </ul>
-          </div>
-          <a href="https://rzp.io/rzp/bcVmbFPK" target="_blank" rel="noopener noreferrer"
-             class="mt-6 block text-center w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold py-2.5 rounded-xl transition">
-            Get 30-Day Pass ($19)
-          </a>
-        </div>
+        <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+          <input id="mergeToggle" type="checkbox" checked class="rounded text-indigo-600" />
+          Merge multiple pages with the same PO into one PDF
+        </label>
+      </div>
 
-        <!-- Pro Annual -->
-        <div class="bg-white p-6 rounded-2xl border-2 border-indigo-600 shadow-sm flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-semibold text-indigo-600">Pro Annual Pass</span>
-              <span class="text-xs bg-indigo-100 text-indigo-700 font-semibold px-2 py-0.5 rounded-full">Save $79</span>
-            </div>
-            <div class="text-3xl font-extrabold mt-1">$149 <span class="text-sm font-normal text-slate-500">/ year</span></div>
-            <p class="text-xs text-slate-500 mt-1">~$12.40/mo vs. $19/mo &bull; Single annual receipt</p>
-            <ul class="mt-4 space-y-2 text-sm text-slate-600">
-              <li>&bull; <strong>Unlimited pages</strong> for 365 days</li>
-              <li>&bull; Multi-page PO grouping</li>
-              <li>&bull; Zero data retention (in-memory only)</li>
-              <li>&bull; Priority label &amp; format support</li>
-            </ul>
-          </div>
-          <!-- Replace href below with your dedicated $149 Razorpay link if separate from the $19 link -->
-          <a href="https://rzp.io/rzp/bcVmbFPK" target="_blank" rel="noopener noreferrer"
-             class="mt-6 block text-center w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">
-            Get Annual Pass ($149 / yr)
-          </a>
+      <!-- Prefix / Suffix -->
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Filename Prefix (Optional)</label>
+          <input id="prefixInput" type="text" placeholder="e.g. PO_"
+                 class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
         </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Filename Suffix (Optional)</label>
+          <input id="suffixInput" type="text" placeholder="e.g. _PL"
+                 class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+      </div>
+
+      <!-- Live Output Preview -->
+      <div id="previewBox" class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Live Output Preview</span>
+          <span id="pageBadge" class="text-xs font-semibold text-slate-600"></span>
+        </div>
+        <ul id="previewList" class="text-xs font-mono text-slate-700 space-y-1"></ul>
+      </div>
+
+      <!-- Pro License Key (Shown cleanly when needed or optional) -->
+      <div id="proKeyBox">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+          Pro License Key <span class="font-normal text-slate-400">(Required for PDFs over 5 pages)</span>
+        </label>
+        <input id="licenseInput" type="text" placeholder="e.g. PRO-30D-2026"
+               class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+      </div>
+
+      <!-- Smart Diagnostic & Auto-Fix Alert Box -->
+      <div id="alertBox" class="hidden rounded-xl p-4 text-sm border"></div>
+
+      <!-- Primary Action Button -->
+      <button type="button" id="splitBtn"
+              class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl text-base shadow transition">
+        Split PDF &amp; Download ZIP
+      </button>
+    </div>
+
+    <!-- Pricing Strip -->
+    <section id="pricing" class="mt-14 grid sm:grid-cols-3 gap-4 text-sm">
+      <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <div class="font-bold text-slate-900">Starter</div>
+        <div class="text-2xl font-extrabold mt-1">$0</div>
+        <p class="text-slate-500 text-xs mt-1">Up to 5 pages per PDF. No signup needed.</p>
+      </div>
+      <div class="bg-white border-2 border-indigo-600 rounded-xl p-5">
+        <div class="font-bold text-indigo-600">30-Day Pass</div>
+        <div class="text-2xl font-extrabold mt-1">$19</div>
+        <p class="text-slate-500 text-xs mt-1">Unlimited pages &amp; batches for 30 days.</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <div class="font-bold text-slate-900">Annual Pass</div>
+        <div class="text-2xl font-extrabold mt-1">$149<span class="text-xs font-normal text-slate-500">/yr</span></div>
+        <p class="text-slate-500 text-xs mt-1">Unlimited year-round warehouse batching.</p>
       </div>
     </section>
   </main>
 
-  <!-- Footer with Legal Policies & Support Email -->
-  <footer class="bg-white border-t border-slate-200 py-8 text-xs text-slate-500">
-    <div class="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div>
-        &copy; 2026 DocSplit Pro &bull; Automated Warehouse &amp; 3PL Document Splitting
-      </div>
-      <div class="flex flex-wrap items-center justify-center gap-4">
-        <button type="button" onclick="openPolicy('terms')" class="hover:text-indigo-600 underline cursor-pointer">Terms of Service</button>
-        <button type="button" onclick="openPolicy('privacy')" class="hover:text-indigo-600 underline cursor-pointer">Privacy Policy</button>
-        <button type="button" onclick="openPolicy('refund')" class="hover:text-indigo-600 underline cursor-pointer">Refund Policy</button>
-        <a href="mailto:support@docsplitpro.com" class="hover:text-indigo-600 underline">support@docsplitpro.com</a>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Policy Modal -->
-  <div id="policyModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4" onclick="if(event.target===this) closePolicy()">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="policyTitle" class="text-lg font-bold text-slate-900">Policy</h3>
-        <button type="button" onclick="closePolicy()" aria-label="Close modal" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
-      </div>
-      <div id="policyBody" class="mt-4 text-sm text-slate-600 space-y-2 leading-relaxed"></div>
-      <div class="mt-6 text-right">
-        <button type="button" onclick="closePolicy()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-lg text-sm cursor-pointer">Close</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const pdfInput = document.getElementById("pdfInput");
-    const dropZone = document.getElementById("dropZone");
-    const fileLabel = document.getElementById("fileLabel");
-    const splitForm = document.getElementById("splitForm");
-    const keywordInput = document.getElementById("keywordInput");
-    const submitBtn = document.getElementById("submitBtn");
-    const errorBox = document.getElementById("errorBox");
-    const successBox = document.getElementById("successBox");
+    const pdfInput = document.getElementById('pdfInput');
+    const dropZone = document.getElementById('dropZone');
+    const selectBtn = document.getElementById('selectBtn');
+    const fileLabel = document.getElementById('fileLabel');
+    const workspaceCard = document.getElementById('workspaceCard');
+    const labelInput = document.getElementById('labelInput');
+    const prefixInput = document.getElementById('prefixInput');
+    const suffixInput = document.getElementById('suffixInput');
+    const mergeToggle = document.getElementById('mergeToggle');
+    const licenseInput = document.getElementById('licenseInput');
+    const detectedChips = document.getElementById('detectedChips');
+    const previewList = document.getElementById('previewList');
+    const pageBadge = document.getElementById('pageBadge');
+    const alertBox = document.getElementById('alertBox');
+    const splitBtn = document.getElementById('splitBtn');
+    const labelControls = document.getElementById('labelControls');
 
-    let selectedFile = null;
+    let currentFile = null;
+    let currentMode = 'by_label';
+    let previewTimer = null;
 
-    function showError(msg) {
-      errorBox.textContent = msg;
-      errorBox.classList.remove("hidden");
-      successBox.classList.add("hidden");
+    // Restore saved user preferences
+    if (localStorage.getItem('dsp_label')) labelInput.value = localStorage.getItem('dsp_label');
+    if (localStorage.getItem('dsp_prefix')) prefixInput.value = localStorage.getItem('dsp_prefix');
+    if (localStorage.getItem('dsp_suffix')) suffixInput.value = localStorage.getItem('dsp_suffix');
+    if (localStorage.getItem('dsp_key')) licenseInput.value = localStorage.getItem('dsp_key');
+
+    function showAlert(type, message, actionText = null, actionFn = null) {
+      alertBox.classList.remove('hidden', 'bg-red-50', 'border-red-200', 'text-red-800', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      if (type === 'error') alertBox.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+      else if (type === 'warn') alertBox.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+      else alertBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+
+      alertBox.innerHTML = `<div class="font-medium">${message}</div>`;
+      if (actionText && actionFn) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mt-2 inline-block bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg';
+        btn.textContent = actionText;
+        btn.onclick = actionFn;
+        alertBox.appendChild(btn);
+      }
     }
 
-    function showSuccess(msg) {
-      successBox.textContent = msg;
-      successBox.classList.remove("hidden");
-      errorBox.classList.add("hidden");
+    function hideAlert() {
+      alertBox.classList.add('hidden');
     }
 
-    function setFile(file) {
-      if (!file) return;
-      if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-        showError("Please upload a valid .pdf file.");
+    selectBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pdfInput.click();
+    });
+
+    dropZone.addEventListener('click', () => pdfInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-indigo-600', 'bg-indigo-50/40');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-indigo-600', 'bg-indigo-50/40');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-indigo-600', 'bg-indigo-50/40');
+      if (e.dataTransfer.files.length > 0) handleFileSelected(e.dataTransfer.files[0]);
+    });
+
+    pdfInput.addEventListener('change', () => {
+      if (pdfInput.files.length > 0) handleFileSelected(pdfInput.files[0]);
+    });
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach((b) => {
+          b.classList.remove('border-2', 'border-indigo-600', 'bg-indigo-50/60');
+          b.classList.add('border', 'border-slate-200');
+        });
+        btn.classList.remove('border', 'border-slate-200');
+        btn.classList.add('border-2', 'border-indigo-600', 'bg-indigo-50/60');
+        labelControls.classList.toggle('hidden', currentMode !== 'by_label');
+        schedulePreview();
+      });
+    });
+
+    [labelInput, prefixInput, suffixInput, mergeToggle].forEach((el) => {
+      el.addEventListener('input', () => {
+        localStorage.setItem('dsp_label', labelInput.value);
+        localStorage.setItem('dsp_prefix', prefixInput.value);
+        localStorage.setItem('dsp_suffix', suffixInput.value);
+        schedulePreview();
+      });
+    });
+
+    licenseInput.addEventListener('input', () => {
+      localStorage.setItem('dsp_key', licenseInput.value);
+    });
+
+    function handleFileSelected(file) {
+      if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+        showAlert('error', 'Please select a valid .PDF file.');
+        workspaceCard.classList.remove('hidden');
         return;
       }
-      selectedFile = file;
-      errorBox.classList.add("hidden");
-      fileLabel.textContent = `Selected: ${file.name}`;
-      fileLabel.classList.add("text-indigo-600");
+      currentFile = file;
+      fileLabel.textContent = `Loaded: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      workspaceCard.classList.remove('hidden');
+      hideAlert();
+      runPreview();
     }
 
-    // Handle file picker selection
-    pdfInput.addEventListener("change", () => {
-      if (pdfInput.files.length > 0) {
-        setFile(pdfInput.files[0]);
-      }
-    });
+    function schedulePreview() {
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(runPreview, 350);
+    }
 
-    // Prevent browser from opening dropped PDFs anywhere on the window
-    window.addEventListener("dragover", (e) => e.preventDefault());
-    window.addEventListener("drop", (e) => e.preventDefault());
+    async function runPreview() {
+      if (!currentFile) return;
+      previewList.innerHTML = '<li class="text-slate-400">Scanning pages...</li>';
 
-    // Drag & drop styling and capture
-    dropZone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropZone.classList.add("border-indigo-500", "bg-indigo-50/30");
-    });
-
-    dropZone.addEventListener("dragleave", () => {
-      dropZone.classList.remove("border-indigo-500", "bg-indigo-50/30");
-    });
-
-    dropZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropZone.classList.remove("border-indigo-500", "bg-indigo-50/30");
-      if (e.dataTransfer.files.length > 0) {
-        setFile(e.dataTransfer.files[0]);
-      }
-    });
-
-    // Submit form via fetch to /split and download returned ZIP
-    splitForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      errorBox.classList.add("hidden");
-      successBox.classList.add("hidden");
-
-      if (!selectedFile) {
-        showError("Please select or drop a PDF file first.");
-        return;
-      }
-
-      if (!keywordInput.value.trim()) {
-        showError("Please enter a label to match (e.g., Customer PO).");
-        keywordInput.focus();
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Splitting PDF...";
+      const fd = new FormData();
+      fd.append('file', currentFile);
+      fd.append('mode', currentMode);
+      fd.append('label', labelInput.value);
+      fd.append('prefix', prefixInput.value);
+      fd.append('suffix', suffixInput.value);
+      fd.append('merge_duplicates', mergeToggle.checked);
 
       try {
-        const formData = new FormData(splitForm);
-        formData.set("file", selectedFile);
+        const res = await fetch('/api/preview', { method: 'POST', body: fd });
+        const data = await res.json();
 
-        const response = await fetch("/split", {
-          method: "POST",
-          body: formData
+        if (!res.ok) {
+          previewList.innerHTML = '';
+          if (data.code === 'ERR_SCANNED_PDF') {
+            showAlert('warn', data.detail, 'Auto-Fix: Switch to Split Every Page', () => {
+              document.querySelector('[data-mode="every_page"]').click();
+              hideAlert();
+            });
+          } else {
+            showAlert('error', data.detail || 'Could not scan PDF.');
+          }
+          return;
+        }
+
+        pageBadge.textContent = `${data.total_pages} page(s) → ${data.total_files} PDF(s)`;
+        detectedChips.innerHTML = '';
+        (data.detected_labels || []).forEach((lbl) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold px-2.5 py-1 rounded-full';
+          chip.textContent = `Detected: ${lbl}`;
+          chip.onclick = () => {
+            labelInput.value = lbl;
+            localStorage.setItem('dsp_label', lbl);
+            runPreview();
+          };
+          detectedChips.appendChild(chip);
         });
 
-        if (!response.ok) {
-          let message = `Server error (${response.status}). Could not split PDF.`;
-          try {
-            const errData = await response.json();
-            message = errData.detail || errData.error || message;
-          } catch (_) {}
-          throw new Error(message);
+        previewList.innerHTML = data.preview
+          .map((item) => `<li>📄 <span class="font-bold text-slate-900">${item.filename}</span> <span class="text-slate-400">(${item.pages})</span></li>`)
+          .join('');
+
+        if (data.requires_pro && !licenseInput.value.trim()) {
+          showAlert('warn', `This PDF has ${data.total_pages} pages. Free tier splits up to 5 pages—enter a Pro License Key above to process all ${data.total_pages} pages.`);
+        } else {
+          hideAlert();
+        }
+      } catch (err) {
+        showAlert('warn', 'Server is waking up (takes ~30s on free tier). Click Retry to scan again.', 'Retry Scan', runPreview);
+      }
+    }
+
+    splitBtn.addEventListener('click', async () => {
+      if (!currentFile) {
+        pdfInput.click();
+        return;
+      }
+
+      splitBtn.disabled = true;
+      splitBtn.textContent = 'Splitting & Renaming...';
+      hideAlert();
+
+      const fd = new FormData();
+      fd.append('file', currentFile);
+      fd.append('mode', currentMode);
+      fd.append('label', labelInput.value);
+      fd.append('prefix', prefixInput.value);
+      fd.append('suffix', suffixInput.value);
+      fd.append('merge_duplicates', mergeToggle.checked);
+      fd.append('license_key', licenseInput.value);
+
+      try {
+        const res = await fetch('/api/split', { method: 'POST', body: fd });
+        if (!res.ok) {
+          const errData = await res.json();
+          showAlert('error', errData.detail || 'Split failed.');
+          return;
         }
 
-        // Use filename from Content-Disposition header if provided by backend
-        let downloadName = "split_pos.zip";
-        const disposition = response.headers.get("Content-Disposition");
-        if (disposition) {
-          const match = disposition.match(/filename\*?=(?:UTF-8''|")?([^";\n]+)/i);
-          if (match && match[1]) {
-            downloadName = decodeURIComponent(match[1].replace(/"/g, "").trim());
-          }
-        }
-
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
         a.href = url;
-        a.download = downloadName;
+        a.download = currentFile.name.replace(/\.pdf$/i, '') + '_split.zip';
         document.body.appendChild(a);
         a.click();
         a.remove();
-        window.URL.revokeObjectURL(url);
-
-        showSuccess(`Done! Your split POs have been downloaded as ${downloadName}.`);
+        URL.revokeObjectURL(url);
+        showAlert('success', 'Done! Your ZIP file with renamed PDFs has downloaded.');
       } catch (err) {
-        showError(err.message);
+        showAlert('error', 'Connection interrupted while splitting. Click Split again to retry.');
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Split PDF & Download ZIP";
+        splitBtn.disabled = false;
+        splitBtn.textContent = 'Split PDF & Download ZIP';
       }
-    });
-
-    // Legal policy modal handlers
-    const policies = {
-      terms: {
-        title: "Terms of Service",
-        body: "DocSplit Pro provides automated in-memory PDF splitting and renaming tools. You retain full ownership of all uploaded documents. Do not upload unlawful content or attempt to bypass page limits."
-      },
-      privacy: {
-        title: "Privacy Policy",
-        body: "All uploaded PDFs are processed strictly in memory and are immediately discarded after generating your ZIP archive. Zero files or customer PO data are written to disk or retained on our servers."
-      },
-      refund: {
-        title: "Refund Policy",
-        body: "30-Day and Annual passes are one-time non-recurring purchases. If a license key fails to function as described, contact support@docsplitpro.com within 7 days of purchase for a full refund."
-      }
-    };
-
-    function openPolicy(type) {
-      const item = policies[type];
-      if (!item) return;
-      document.getElementById("policyTitle").textContent = item.title;
-      document.getElementById("policyBody").textContent = item.body;
-      document.getElementById("policyModal").classList.remove("hidden");
-    }
-
-    function closePolicy() {
-      document.getElementById("policyModal").classList.add("hidden");
-    }
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closePolicy();
     });
   </script>
 </body>
