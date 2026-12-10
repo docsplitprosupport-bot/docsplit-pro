@@ -87,7 +87,7 @@
         Split &amp; rename bulk warehouse PDFs in seconds.
       </h1>
       <p class="text-zinc-400 text-sm sm:text-base max-w-2xl mx-auto">
-        Turn 100-page packing lists, invoices, and BOLs into individual, cleanly named PDF files (<code class="text-emerald-400 font-mono text-xs">2675034517_PL.pdf</code>) plus a CSV audit log—without a single byte leaving your computer.
+        Turn 100-page packing lists, invoices, and BOLs into individual, cleanly named PDF files (<code class="text-emerald-400 font-mono text-xs">123456_PL.pdf</code>) plus a CSV audit log—without a single byte leaving your computer.
       </p>
     </div>
 
@@ -157,7 +157,7 @@
           <input
             id="suffixInput"
             type="text"
-            placeholder="e.g. pl  →  2675034517_pl.pdf"
+            placeholder="e.g. pl  →  123456_pl.pdf"
             class="w-full bg-canvas hairline rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
           />
         </div>
@@ -174,7 +174,7 @@
             </label>
           </div>
           <span id="livePreviewPill" class="text-[11px] font-mono text-emerald-400 truncate">
-            2675034517.pdf
+            123456.pdf
           </span>
         </div>
       </div>
@@ -484,8 +484,8 @@
     }
 
     function updateLivePreview() {
-      const sampleIds = { po: '2675034517', inv: 'INV-90421', bol: '1Z999AA101', custom: 'BATCH-408' };
-      livePreviewPill.textContent = formatOutputName(sampleIds[activeMode] || '2675034517');
+      const sampleIds = { po: '123456', inv: 'INV-90421', bol: '1Z999AA101', custom: 'BATCH-408' };
+      livePreviewPill.textContent = formatOutputName(sampleIds[activeMode] || '123456');
       if (pageTexts.length > 0) buildGroupsAndRender();
     }
 
