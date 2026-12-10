@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DocSplit Pro — Split &amp; Rename Bulk PDFs in Seconds</title>
+  <title>DocSplit Pro — Precision PDF Splitting &amp; Renaming for Logistics</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -17,13 +17,13 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
           },
           colors: {
-            obsidian: '#06060A',
-            surface: '#0E0E15',
-            card: '#13131D',
+            canvas: '#09090B',
+            panel: '#111114',
+            elevated: '#18181C',
           }
         }
       }
@@ -31,165 +31,224 @@
   </script>
   <style>
     body {
-      background-color: #06060A;
-      background-image:
-        radial-gradient(at 15% 10%, rgba(99, 102, 241, 0.16) 0px, transparent 45%),
-        radial-gradient(at 85% 20%, rgba(6, 182, 212, 0.12) 0px, transparent 45%),
-        radial-gradient(at 50% 85%, rgba(168, 85, 247, 0.10) 0px, transparent 50%);
+      background-color: #09090B;
+      background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.12), transparent);
     }
-    .glass-card {
-      background: rgba(19, 19, 29, 0.72);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+    .hairline {
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .glow-border:hover {
-      border-color: rgba(129, 140, 248, 0.5);
-      box-shadow: 0 0 35px -10px rgba(99, 102, 241, 0.35);
+    .hairline-hover:hover {
+      border-color: rgba(16, 185, 129, 0.45);
     }
   </style>
 </head>
-<body class="text-zinc-100 min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-500 selection:text-white">
+<body class="text-zinc-100 min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500 selection:text-zinc-950">
 
-  <!-- Top Navbar -->
-  <header class="sticky top-0 z-40 border-b border-white/[0.06] bg-obsidian/80 backdrop-blur-xl">
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.07] bg-canvas/85 backdrop-blur-xl">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <a href="#" class="flex items-center gap-2.5 group">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 p-[1px]">
-          <div class="w-full h-full rounded-[11px] bg-obsidian flex items-center justify-center font-extrabold text-sm text-white group-hover:bg-transparent transition">
-            DS
-          </div>
+      <a href="#" class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center font-extrabold text-zinc-950 text-sm shadow-lg shadow-emerald-500/20">
+          DS
         </div>
-        <span class="font-extrabold text-lg tracking-tight text-white">
-          DocSplit<span class="bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">.pro</span>
+        <span class="font-bold text-base tracking-tight text-white">
+          DocSplit <span class="text-zinc-400 font-medium">Pro</span>
         </span>
       </a>
 
-      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-400">
-        <a href="#workspace" class="hover:text-white transition">Splitter</a>
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-zinc-400">
+        <a href="#workspace" class="hover:text-white transition">Workspace</a>
+        <a href="#features" class="hover:text-white transition">Workflows</a>
         <a href="#pricing" class="hover:text-white transition">Pricing</a>
-        <button id="openLicenseModalBtn" type="button" class="hover:text-indigo-400 transition">Enter Pro Key</button>
+        <button id="openLicenseModalBtn" type="button" class="hover:text-emerald-400 transition">Activate Key</button>
       </nav>
 
       <div class="flex items-center gap-2.5">
-        <span id="planBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-xs font-medium text-zinc-300">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          Free Tier (5 POs/batch)
+        <span id="planBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.04] hairline text-[11px] font-medium text-zinc-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Starter &bull; 5 files/batch
         </span>
-        <a href="#pricing" class="px-3.5 py-1.5 rounded-full bg-white text-obsidian hover:bg-zinc-200 text-xs font-bold transition">
-          Upgrade
+        <a href="#pricing" class="px-3 py-1.5 rounded-md bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold transition">
+          Go Pro
         </a>
       </div>
     </div>
   </header>
 
-  <!-- Hero & Tool Workspace -->
-  <main id="workspace" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-12 pb-20">
-    <!-- Hero Copy -->
-    <div class="text-center max-w-3xl mx-auto mb-10">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 text-xs font-semibold mb-5">
-        <span>Zero server uploads &bull; 100% browser-side speed</span>
+  <!-- Main Content -->
+  <main id="workspace" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-10 pb-20">
+    <!-- Hero -->
+    <div class="max-w-3xl mx-auto text-center mb-9">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] hairline text-zinc-300 text-xs font-medium mb-4">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        Zero-Upload Browser Engine &bull; WMS &amp; ERP Ready
       </div>
-      <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.08] mb-4">
-        Split bulk packing lists by <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">Customer PO</span> in 2 seconds.
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1] mb-3.5">
+        Split &amp; rename bulk warehouse PDFs in seconds.
       </h1>
-      <p class="text-zinc-400 text-base sm:text-lg max-w-2xl mx-auto">
-        Drop a 100-page warehouse PDF. We auto-detect every PO number, split each order into its own PDF, rename it (<code class="text-zinc-200 font-mono text-sm">2675034517_pl.pdf</code>), and zip it up.
+      <p class="text-zinc-400 text-sm sm:text-base max-w-2xl mx-auto">
+        Turn 100-page packing lists, invoices, and BOLs into individual, cleanly named PDF files (<code class="text-emerald-400 font-mono text-xs">2675034517_PL.pdf</code>) plus a CSV audit log—without a single byte leaving your computer.
       </p>
     </div>
 
-    <!-- Bento Control Bar -->
-    <div class="glass-card rounded-2xl p-4 sm:p-5 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-      <div>
-        <label for="suffixInput" class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
-          Tag After PO (Suffix)
+    <!-- Step 1 & 2: Workflow Configuration Card -->
+    <div class="bg-panel hairline rounded-2xl p-4 sm:p-6 mb-5 space-y-5">
+      <!-- Row 1: Document Mode Presets -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-white/[0.06]">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 block">1. Document Type to Extract</span>
+        </div>
+        <div class="flex flex-wrap gap-2" id="modeButtons">
+          <button type="button" data-mode="po" class="mode-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-zinc-950 transition">
+            Packing Lists (Customer PO)
+          </button>
+          <button type="button" data-mode="inv" class="mode-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-elevated text-zinc-300 hover:text-white hairline transition">
+            Invoices (INV #)
+          </button>
+          <button type="button" data-mode="bol" class="mode-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-elevated text-zinc-300 hover:text-white hairline transition">
+            Tracking / BOL / AWB
+          </button>
+          <button type="button" data-mode="custom" class="mode-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-elevated text-zinc-300 hover:text-white hairline transition">
+            Custom Keyword
+          </button>
+        </div>
+      </div>
+
+      <!-- Custom Keyword Input (Visible only when Custom Keyword is selected) -->
+      <div id="customKeywordRow" class="hidden pb-4 border-b border-white/[0.06]">
+        <label for="customKeywordInput" class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+          Document Label to Match (e.g. Sales Order, Claim #, Batch ID)
         </label>
         <input
-          id="suffixInput"
+          id="customKeywordInput"
           type="text"
-          placeholder="e.g. pl  →  1234_pl.pdf"
-          class="w-full bg-obsidian/90 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500 transition"
+          placeholder="Type exact label before the number, e.g. Sales Order"
+          class="w-full sm:w-96 bg-canvas hairline rounded-lg px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
         />
       </div>
-      <div>
-        <label for="prefixInput" class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
-          Tag Before PO (Prefix)
-        </label>
-        <input
-          id="prefixInput"
-          type="text"
-          placeholder="e.g. PO  →  PO_1234.pdf"
-          class="w-full bg-obsidian/90 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500 transition"
-        />
-      </div>
-      <div class="pb-2 flex items-center justify-between sm:justify-start">
-        <label class="inline-flex items-center gap-2.5 text-sm text-zinc-300 cursor-pointer select-none">
-          <input id="groupConsecutive" type="checkbox" checked class="w-4 h-4 rounded bg-obsidian border-white/20 text-indigo-500 focus:ring-indigo-500" />
-          <span>Group multi-page POs together</span>
-        </label>
+
+      <!-- Row 2: Naming Rules & Split Mode -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+        <div class="md:col-span-3">
+          <label for="prefixInput" class="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
+            Prefix (Before ID)
+          </label>
+          <input
+            id="prefixInput"
+            type="text"
+            placeholder="Optional (e.g. PO)"
+            class="w-full bg-canvas hairline rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+
+        <div class="md:col-span-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="suffixInput" class="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+              Tag / Suffix (After ID)
+            </label>
+            <div class="flex items-center gap-1">
+              <button type="button" data-tag="pl" class="quick-tag px-1.5 py-0.5 rounded bg-white/[0.06] hover:bg-emerald-500/20 hover:text-emerald-300 text-[10px] font-mono text-zinc-400 transition">_pl</button>
+              <button type="button" data-tag="inv" class="quick-tag px-1.5 py-0.5 rounded bg-white/[0.06] hover:bg-emerald-500/20 hover:text-emerald-300 text-[10px] font-mono text-zinc-400 transition">_inv</button>
+              <button type="button" data-tag="bol" class="quick-tag px-1.5 py-0.5 rounded bg-white/[0.06] hover:bg-emerald-500/20 hover:text-emerald-300 text-[10px] font-mono text-zinc-400 transition">_bol</button>
+              <button type="button" data-tag="pod" class="quick-tag px-1.5 py-0.5 rounded bg-white/[0.06] hover:bg-emerald-500/20 hover:text-emerald-300 text-[10px] font-mono text-zinc-400 transition">_pod</button>
+              <button type="button" data-tag="" class="quick-tag px-1.5 py-0.5 rounded bg-white/[0.06] hover:bg-white/15 text-[10px] font-mono text-zinc-500 transition">clear</button>
+            </div>
+          </div>
+          <input
+            id="suffixInput"
+            type="text"
+            placeholder="e.g. pl  →  2675034517_pl.pdf"
+            class="w-full bg-canvas hairline rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+
+        <div class="md:col-span-5 flex flex-wrap items-center justify-between gap-3 bg-canvas hairline rounded-lg px-3.5 py-2">
+          <div class="flex items-center gap-4">
+            <label class="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
+              <input id="uppercaseToggle" type="checkbox" class="w-3.5 h-3.5 rounded bg-panel border-zinc-700 text-emerald-500 focus:ring-emerald-500" />
+              <span>UPPERCASE</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none" title="Uncheck if duplicate POs on separate pages should become separate files">
+              <input id="groupMatchingToggle" type="checkbox" checked class="w-3.5 h-3.5 rounded bg-panel border-zinc-700 text-emerald-500 focus:ring-emerald-500" />
+              <span>Merge same ID</span>
+            </label>
+          </div>
+          <span id="livePreviewPill" class="text-[11px] font-mono text-emerald-400 truncate">
+            2675034517.pdf
+          </span>
+        </div>
       </div>
     </div>
 
-    <!-- Dropzone -->
+    <!-- Step 3: Dropzone -->
     <div
       id="dropZone"
-      class="glass-card glow-border border-2 border-dashed border-white/15 rounded-3xl p-10 sm:p-14 text-center cursor-pointer transition-all duration-200 group"
+      class="bg-panel hairline hairline-hover border-dashed rounded-2xl p-10 sm:p-12 text-center cursor-pointer transition-all group"
     >
       <input id="fileInput" type="file" accept="application/pdf" class="hidden" />
-      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 border border-indigo-400/30 text-indigo-300 flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform">
-        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <div class="w-12 h-12 rounded-xl bg-emerald-500/10 hairline text-emerald-400 flex items-center justify-center mx-auto mb-3.5 group-hover:scale-105 transition-transform">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-8m0 0-3 3m3-3 3 3M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1" />
         </svg>
       </div>
-      <p class="text-lg font-bold text-white mb-1">Drop your bulk PDF here, or click to browse</p>
-      <p class="text-xs text-zinc-400">Packing Lists &bull; Commercial Invoices &bull; Bills of Lading &bull; 100% Local</p>
+      <p class="text-base font-semibold text-white mb-1">Drop bulk PDF here, or click to select file</p>
+      <p class="text-xs text-zinc-400">Processed locally in memory &bull; Supports multi-hundred-page batches</p>
     </div>
 
-    <!-- Status Bar -->
-    <div id="statusBox" class="hidden mt-6 glass-card rounded-2xl p-4 flex items-center justify-between">
+    <!-- Processing Status -->
+    <div id="statusBox" class="hidden mt-5 bg-panel hairline rounded-xl p-4 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div id="spinner" class="w-5 h-5 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin"></div>
-        <span id="statusText" class="text-sm font-medium text-zinc-200">Scanning PDF pages...</span>
+        <div id="spinner" class="w-4 h-4 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
+        <span id="statusText" class="text-xs sm:text-sm font-medium text-zinc-200">Scanning PDF pages...</span>
       </div>
-      <span id="pageCountBadge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-white/5 text-zinc-300"></span>
+      <span id="pageCountBadge" class="text-xs font-mono px-2.5 py-1 rounded bg-white/[0.05] text-zinc-300"></span>
     </div>
 
-    <!-- Free Limit Upgrade Banner (shown when >5 POs on Free tier) -->
-    <div id="limitBanner" class="hidden mt-6 rounded-2xl p-5 bg-gradient-to-r from-indigo-600/20 via-purple-600/20 to-cyan-600/20 border border-indigo-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <!-- Free Tier Limit Banner -->
+    <div id="limitBanner" class="hidden mt-5 rounded-xl p-4 bg-emerald-500/10 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h3 class="text-sm font-bold text-white">Free Tier Limit Reached (5 POs unlocked)</h3>
-        <p id="limitBannerText" class="text-xs text-zinc-300 mt-0.5">Upgrade to Pro to unlock unlimited PO splitting &amp; full batch ZIP exports.</p>
+        <h3 class="text-xs sm:text-sm font-bold text-white">Starter Tier Limit (5 files per batch)</h3>
+        <p id="limitBannerText" class="text-xs text-zinc-300 mt-0.5">Upgrade to Pro Unlimited to export all split documents and full ZIP archives.</p>
       </div>
-      <a href="#pricing" class="shrink-0 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/25 hover:opacity-95 transition text-center">
-        Unlock All POs &rarr;
+      <a href="#pricing" class="shrink-0 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition text-center">
+        Unlock Full Batch &rarr;
       </a>
     </div>
 
-    <!-- Results Section -->
+    <!-- Results Table -->
     <div id="resultsSection" class="hidden mt-8">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
         <div>
-          <h2 class="text-xl font-extrabold text-white">Split PDF Files Ready</h2>
+          <h2 class="text-lg font-bold text-white">Split Output Files</h2>
           <p id="summaryText" class="text-xs text-zinc-400"></p>
         </div>
-        <button
-          id="downloadZipBtn"
-          type="button"
-          class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 hover:opacity-95 text-white text-sm font-bold shadow-lg shadow-indigo-500/25 transition"
-        >
-          Download ZIP Archive
-        </button>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="downloadCsvBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-lg bg-elevated hover:bg-white/10 hairline text-zinc-200 text-xs font-semibold transition"
+          >
+            Export CSV Log
+          </button>
+          <button
+            id="downloadZipBtn"
+            type="button"
+            class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold shadow-lg shadow-emerald-500/20 transition"
+          >
+            Download All (.ZIP)
+          </button>
+        </div>
       </div>
 
-      <div class="glass-card rounded-2xl overflow-hidden">
+      <div class="bg-panel hairline rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="border-b border-white/[0.07] text-[11px] uppercase tracking-wider text-zinc-400 bg-white/[0.02]">
-                <th class="py-3.5 px-4">Output Filename (Click to Edit)</th>
-                <th class="py-3.5 px-4">Detected PO</th>
-                <th class="py-3.5 px-4">Pages</th>
-                <th class="py-3.5 px-4 text-right">Action</th>
+                <th class="py-3 px-4">Output Filename (Editable)</th>
+                <th class="py-3 px-4">Extracted ID</th>
+                <th class="py-3 px-4">Pages</th>
+                <th class="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody id="groupsTableBody" class="divide-y divide-white/[0.06] text-sm"></tbody>
@@ -198,149 +257,188 @@
       </div>
     </div>
 
-    <!-- Pricing & Payment Section -->
-    <section id="pricing" class="mt-28 pt-10 border-t border-white/[0.07]">
-      <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Simple Pricing</span>
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-2 mb-3">
-          Built for warehouses that move fast.
+    <!-- Workflows / Value Grid -->
+    <section id="features" class="mt-24 pt-12 border-t border-white/[0.07]">
+      <div class="max-w-2xl mb-10">
+        <span class="text-xs font-semibold uppercase tracking-widest text-emerald-400">Built for Operations</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">
+          Eliminate manual PDF splitting across your warehouse.
         </h2>
-        <p class="text-zinc-400 text-sm sm:text-base">
-          Test for free on small batches. Upgrade once when you're ready to split unlimited packing lists every day.
-        </p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-panel hairline rounded-2xl p-6">
+          <div class="text-emerald-400 font-mono text-xs font-bold mb-2">01 / ZERO CLOUD RISK</div>
+          <h3 class="text-base font-bold text-white mb-1.5">100% Local Processing</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed">
+            Client addresses, pricing, and tracking numbers never touch an external server. Safe for strict enterprise and medical supply chains.
+          </p>
+        </div>
+        <div class="bg-panel hairline rounded-2xl p-6">
+          <div class="text-emerald-400 font-mono text-xs font-bold mb-2">02 / WMS &amp; ERP NAMING</div>
+          <h3 class="text-base font-bold text-white mb-1.5">Instant Tag &amp; Case Rules</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed">
+            Append <code class="text-zinc-200">_PL</code>, <code class="text-zinc-200">_INV</code>, or <code class="text-zinc-200">_BOL</code> and enforce uppercase formatting so files upload straight into NetSuite, SAP, or ShipStation.
+          </p>
+        </div>
+        <div class="bg-panel hairline rounded-2xl p-6">
+          <div class="text-emerald-400 font-mono text-xs font-bold mb-2">03 / AUDIT TRAIL</div>
+          <h3 class="text-base font-bold text-white mb-1.5">CSV Dispatch Manifest</h3>
+          <p class="text-xs text-zinc-400 leading-relaxed">
+            Export an instant CSV log mapping every split filename to its extracted PO/Tracking ID and page numbers for reconciliation.
+          </p>
+        </div>
+      </div>
+    </section>
 
-        <!-- Billing Toggle -->
-        <div class="inline-flex items-center gap-1 p-1 rounded-full bg-surface border border-white/10 mt-6">
-          <button id="monthlyBtn" type="button" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white text-obsidian transition">
+    <!-- Pricing Section -->
+    <section id="pricing" class="mt-24 pt-12 border-t border-white/[0.07]">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-semibold uppercase tracking-widest text-emerald-400">Pricing</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-1.5 mb-3">
+          Pay once your team saves hours every week.
+        </h2>
+        <div class="inline-flex items-center gap-1 p-1 rounded-lg bg-panel hairline mt-3">
+          <button id="monthlyBtn" type="button" class="px-3.5 py-1.5 rounded-md text-xs font-semibold bg-white text-zinc-950 transition">
             Monthly
           </button>
-          <button id="yearlyBtn" type="button" class="px-4 py-1.5 rounded-full text-xs font-bold text-zinc-400 hover:text-white transition">
-            Yearly <span class="text-emerald-400 ml-1">Save 35%</span>
+          <button id="yearlyBtn" type="button" class="px-3.5 py-1.5 rounded-md text-xs font-semibold text-zinc-400 hover:text-white transition">
+            Yearly <span class="text-emerald-400 ml-1">-35%</span>
           </button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Starter Tier -->
-        <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
+        <!-- Starter -->
+        <div class="bg-panel hairline rounded-2xl p-7 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-sm font-bold text-zinc-300">Starter</span>
-              <span class="text-xs px-2.5 py-0.5 rounded-full bg-white/5 text-zinc-400">Free forever</span>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-bold text-white">Starter</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-white/[0.05] text-zinc-400">Free</span>
             </div>
             <div class="flex items-baseline gap-1 mb-2">
-              <span class="text-4xl font-extrabold text-white">$0</span>
+              <span class="text-3xl font-extrabold text-white">$0</span>
               <span class="text-xs text-zinc-500">/ month</span>
             </div>
-            <p class="text-xs text-zinc-400 mb-6">For quick checks and small daily dispatches.</p>
-            <ul class="space-y-3 text-sm text-zinc-300 mb-8">
-              <li class="flex items-center gap-2.5"><span class="text-emerald-400">&#10003;</span> Up to 5 POs per batch</li>
-              <li class="flex items-center gap-2.5"><span class="text-emerald-400">&#10003;</span> Custom prefix &amp; suffix tags</li>
-              <li class="flex items-center gap-2.5"><span class="text-emerald-400">&#10003;</span> 100% local browser privacy</li>
+            <p class="text-xs text-zinc-400 mb-6">Test any PDF batch up to 5 split files.</p>
+            <ul class="space-y-2.5 text-xs text-zinc-300 mb-8">
+              <li class="flex items-center gap-2"><span class="text-emerald-400">&#10003;</span> Up to 5 split files per batch</li>
+              <li class="flex items-center gap-2"><span class="text-emerald-400">&#10003;</span> PO, Invoice &amp; Tracking presets</li>
+              <li class="flex items-center gap-2"><span class="text-emerald-400">&#10003;</span> 100% local browser privacy</li>
             </ul>
           </div>
-          <a href="#workspace" class="w-full py-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white text-sm font-bold text-center transition">
-            Use Free Now
+          <a href="#workspace" class="w-full py-2.5 rounded-lg bg-elevated hover:bg-white/10 hairline text-white text-xs font-semibold text-center transition">
+            Start Free
           </a>
         </div>
 
-        <!-- Pro Unlimited Tier (Featured) -->
-        <div class="relative rounded-3xl p-[1px] bg-gradient-to-b from-indigo-500 via-purple-500 to-cyan-400 shadow-2xl shadow-indigo-500/20">
-          <div class="bg-card rounded-[23px] p-7 h-full flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-4">
-                <span class="text-sm font-extrabold text-white">Pro Unlimited</span>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Most Popular</span>
-              </div>
-              <div class="flex items-baseline gap-1 mb-2">
-                <span id="proPrice" class="text-4xl font-extrabold text-white">$19</span>
-                <span id="proPeriod" class="text-xs text-zinc-400">/ month</span>
-              </div>
-              <p class="text-xs text-zinc-400 mb-6">Unlimited PO splitting for busy shipping desks.</p>
-              <ul class="space-y-3 text-sm text-zinc-200 mb-8">
-                <li class="flex items-center gap-2.5"><span class="text-cyan-400">&#10003;</span> <strong>Unlimited</strong> POs &amp; pages per PDF</li>
-                <li class="flex items-center gap-2.5"><span class="text-cyan-400">&#10003;</span> One-click bulk ZIP export</li>
-                <li class="flex items-center gap-2.5"><span class="text-cyan-400">&#10003;</span> Custom naming rules (<code class="text-xs text-indigo-300">_pl</code>, <code class="text-xs text-indigo-300">_inv</code>)</li>
-                <li class="flex items-center gap-2.5"><span class="text-cyan-400">&#10003;</span> Priority email &amp; WhatsApp support</li>
-              </ul>
-            </div>
-            <button
-              id="buyProBtn"
-              type="button"
-              class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 hover:opacity-95 text-white text-sm font-bold shadow-lg shadow-indigo-500/30 transition"
-            >
-              Get Pro Access
-            </button>
-          </div>
-        </div>
-
-        <!-- Warehouse / 3PL Team Tier -->
-        <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
+        <!-- Pro Unlimited -->
+        <div class="bg-panel border-2 border-emerald-500/70 rounded-2xl p-7 flex flex-col justify-between shadow-2xl shadow-emerald-500/10">
           <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-sm font-bold text-zinc-300">3PL &amp; Team</span>
-              <span class="text-xs px-2.5 py-0.5 rounded-full bg-white/5 text-zinc-400">Up to 5 seats</span>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-bold text-white">Pro Unlimited</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">Most Popular</span>
             </div>
             <div class="flex items-baseline gap-1 mb-2">
-              <span id="teamPrice" class="text-4xl font-extrabold text-white">$49</span>
+              <span id="proPrice" class="text-3xl font-extrabold text-white">$19</span>
+              <span id="proPeriod" class="text-xs text-zinc-400">/ month</span>
+            </div>
+            <p class="text-xs text-zinc-400 mb-6">For daily warehouse, 3PL &amp; freight operations.</p>
+            <ul class="space-y-2.5 text-xs text-zinc-200 mb-8">
+              <li class="flex items-center gap-2"><span class="text-emerald-400">&#10003;</span> <strong>Unlimited</strong> pages &amp; split PDFs</li>
+              <li class="flex items-center gap-2"><span class="text-emerald-400">&#10003;</span> One-click bulk ZIP + CSV audit log</li>
+              <li class="flex items-center gap-2"><span class="text-emerald-400">&#10003;</span> Custom keyword &amp; WMS uppercase rules</li>
+              <li class="flex items-center gap-2"><span class="text-emerald-400">&#10003;</span> Priority email &amp; WhatsApp support</li>
+            </ul>
+          </div>
+          <button
+            id="buyProBtn"
+            type="button"
+            class="w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition"
+          >
+            Upgrade to Pro
+          </button>
+        </div>
+
+        <!-- 3PL Team -->
+        <div class="bg-panel hairline rounded-2xl p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-bold text-white">3PL &amp; Team</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-white/[0.05] text-zinc-400">5 Seats</span>
+            </div>
+            <div class="flex items-baseline gap-1 mb-2">
+              <span id="teamPrice" class="text-3xl font-extrabold text-white">$49</span>
               <span id="teamPeriod" class="text-xs text-zinc-500">/ month</span>
             </div>
-            <p class="text-xs text-zinc-400 mb-6">For multi-station fulfillment &amp; logistics teams.</p>
-            <ul class="space-y-3 text-sm text-zinc-300 mb-8">
-              <li class="flex items-center gap-2.5"><span class="text-emerald-400">&#10003;</span> Everything in Pro Unlimited</li>
-              <li class="flex items-center gap-2.5"><span class="text-emerald-400">&#10003;</span> 5 team workstation licenses</li>
-              <li class="flex items-center gap-2.5"><span class="text-emerald-400">&#10003;</span> Custom PDF template setup</li>
+            <p class="text-xs text-zinc-400 mb-6">For multi-desk shipping &amp; fulfillment teams.</p>
+            <ul class="space-y-2.5 text-xs text-zinc-300 mb-8">
+              <li class="flex items-center gap-2"><span class="text-emerald-400">&#10003;</span> Everything in Pro Unlimited</li>
+              <li class="flex items-center gap-2"><span class="text-emerald-400">&#10003;</span> 5 workstation licenses</li>
+              <li class="flex items-center gap-2"><span class="text-emerald-400">&#10003;</span> Custom ERP/WMS document rule setup</li>
             </ul>
           </div>
           <button
             id="buyTeamBtn"
             type="button"
-            class="w-full py-3 rounded-xl bg-white text-obsidian hover:bg-zinc-200 text-sm font-bold transition"
+            class="w-full py-2.5 rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-bold transition"
           >
-            Get Team Access
+            Get Team Plan
           </button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- License Activation Modal -->
-  <div id="licenseModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-3xl max-w-md w-full p-6 border border-white/15">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-extrabold text-white">Activate Pro License</h3>
-        <button id="closeLicenseModalBtn" type="button" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
+  <!-- PDF Quick Preview Modal -->
+  <div id="previewModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-panel hairline rounded-2xl max-w-4xl w-full h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between">
+        <span id="previewModalTitle" class="font-mono text-xs sm:text-sm font-semibold text-emerald-400">document.pdf</span>
+        <button id="closePreviewModalBtn" type="button" class="px-3 py-1 rounded-md bg-elevated hover:bg-white/10 text-xs text-zinc-300">
+          Close
+        </button>
       </div>
-      <p class="text-xs text-zinc-400 mb-4">
-        Paste the license key sent to your email after Razorpay checkout (or enter <code class="text-indigo-300">DOCSPLIT-PRO-2026</code> to test Pro mode right now).
+      <iframe id="previewFrame" class="w-full flex-1 bg-zinc-900" title="Split PDF Preview"></iframe>
+    </div>
+  </div>
+
+  <!-- License Activation Modal -->
+  <div id="licenseModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-panel hairline rounded-2xl max-w-md w-full p-6">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-white">Activate Pro License</h3>
+        <button id="closeLicenseModalBtn" type="button" class="text-zinc-400 hover:text-white text-lg">&times;</button>
+      </div>
+      <p class="text-xs text-zinc-400 mb-4 leading-relaxed">
+        Enter the license key from your Razorpay receipt (or enter <code class="text-emerald-400">DOCSPLIT-PRO-2026</code> to unlock Pro mode for testing).
       </p>
       <input
         id="licenseKeyInput"
         type="text"
         placeholder="DOCSPLIT-XXXX-XXXX"
-        class="w-full bg-obsidian border border-white/15 rounded-xl px-4 py-2.5 text-sm font-mono text-white mb-4 focus:outline-none focus:border-indigo-500"
+        class="w-full bg-canvas hairline rounded-lg px-3.5 py-2.5 text-sm font-mono text-white mb-4 focus:outline-none focus:border-emerald-500"
       />
-      <button id="activateKeyBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition">
-        Unlock Pro Unlimited
+      <button id="activateKeyBtn" type="button" class="w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition">
+        Activate Pro Unlimited
       </button>
     </div>
   </div>
 
   <!-- Footer -->
-  <footer class="border-t border-white/[0.06] py-8 text-center text-xs text-zinc-500">
-    DocSplit.pro &bull; Built for modern logistics, 3PL &amp; warehouse ops. &bull; Support: support@docsplitpro.com
+  <footer class="border-t border-white/[0.07] py-7 text-center text-xs text-zinc-500">
+    DocSplit Pro &bull; Client-side PDF splitting for warehouse, 3PL &amp; freight operations &bull; support@docsplitpro.com
   </footer>
 
   <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-    // Replace with your live Razorpay Key ID (rzp_live_...) when ready
     const RAZORPAY_KEY_ID = 'rzp_live_REPLACE_WITH_YOUR_KEY';
     const FREE_BATCH_LIMIT = 5;
 
     let isPro = localStorage.getItem('docsplit_pro_active') === 'true';
     let billingCycle = 'monthly';
+    let activeMode = 'po';
 
     const dropZone = document.getElementById('dropZone');
     const fileInput = document.getElementById('fileInput');
@@ -352,27 +450,83 @@
     const summaryText = document.getElementById('summaryText');
     const groupsTableBody = document.getElementById('groupsTableBody');
     const downloadZipBtn = document.getElementById('downloadZipBtn');
+    const downloadCsvBtn = document.getElementById('downloadCsvBtn');
     const prefixInput = document.getElementById('prefixInput');
     const suffixInput = document.getElementById('suffixInput');
-    const groupConsecutive = document.getElementById('groupConsecutive');
+    const uppercaseToggle = document.getElementById('uppercaseToggle');
+    const groupMatchingToggle = document.getElementById('groupMatchingToggle');
+    const livePreviewPill = document.getElementById('livePreviewPill');
     const limitBanner = document.getElementById('limitBanner');
     const limitBannerText = document.getElementById('limitBannerText');
     const planBadge = document.getElementById('planBadge');
+    const customKeywordRow = document.getElementById('customKeywordRow');
+    const customKeywordInput = document.getElementById('customKeywordInput');
 
     let currentPdfBytes = null;
     let currentFileName = 'document';
     let pageTexts = [];
     let detectedGroups = [];
 
+    function sanitizePart(str) {
+      return str.replace(/[^a-zA-Z0-9-]+/g, '_').replace(/^_+|_+$/g, '');
+    }
+
+    function formatOutputName(baseId) {
+      const prefix = sanitizePart(prefixInput.value.trim());
+      const suffix = sanitizePart(suffixInput.value.trim());
+      const parts = [];
+      if (prefix) parts.push(prefix);
+      parts.push(sanitizePart(baseId));
+      if (suffix) parts.push(suffix);
+      let combined = parts.join('_') || 'Document';
+      if (uppercaseToggle.checked) combined = combined.toUpperCase();
+      return `${combined}.pdf`;
+    }
+
+    function updateLivePreview() {
+      const sampleIds = { po: '2675034517', inv: 'INV-90421', bol: '1Z999AA101', custom: 'BATCH-408' };
+      livePreviewPill.textContent = formatOutputName(sampleIds[activeMode] || '2675034517');
+      if (pageTexts.length > 0) buildGroupsAndRender();
+    }
+
     function updatePlanUI() {
       if (isPro) {
-        planBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Pro Unlimited Active`;
-        planBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-xs font-bold text-indigo-300';
+        planBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Pro Unlimited`;
+        planBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300';
         limitBanner.classList.add('hidden');
       }
       if (pageTexts.length > 0) buildGroupsAndRender();
     }
     updatePlanUI();
+    updateLivePreview();
+
+    // Document Mode Switcher
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach((b) => {
+          b.className = 'mode-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-elevated text-zinc-300 hover:text-white hairline transition';
+        });
+        btn.className = 'mode-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-zinc-950 transition';
+        customKeywordRow.classList.toggle('hidden', activeMode !== 'custom');
+        updateLivePreview();
+      });
+    });
+
+    // Quick Tag Chips
+    document.querySelectorAll('.quick-tag').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        suffixInput.value = chip.dataset.tag;
+        updateLivePreview();
+      });
+    });
+
+    [prefixInput, suffixInput, customKeywordInput].forEach((el) => {
+      el.addEventListener('input', updateLivePreview);
+    });
+    [uppercaseToggle, groupMatchingToggle].forEach((el) => {
+      el.addEventListener('change', updateLivePreview);
+    });
 
     // Billing Toggle
     const monthlyBtn = document.getElementById('monthlyBtn');
@@ -384,8 +538,8 @@
 
     monthlyBtn.addEventListener('click', () => {
       billingCycle = 'monthly';
-      monthlyBtn.className = 'px-4 py-1.5 rounded-full text-xs font-bold bg-white text-obsidian transition';
-      yearlyBtn.className = 'px-4 py-1.5 rounded-full text-xs font-bold text-zinc-400 hover:text-white transition';
+      monthlyBtn.className = 'px-3.5 py-1.5 rounded-md text-xs font-semibold bg-white text-zinc-950 transition';
+      yearlyBtn.className = 'px-3.5 py-1.5 rounded-md text-xs font-semibold text-zinc-400 hover:text-white transition';
       proPrice.textContent = '$19';
       proPeriod.textContent = '/ month';
       teamPrice.textContent = '$49';
@@ -394,23 +548,21 @@
 
     yearlyBtn.addEventListener('click', () => {
       billingCycle = 'yearly';
-      yearlyBtn.className = 'px-4 py-1.5 rounded-full text-xs font-bold bg-white text-obsidian transition';
-      monthlyBtn.className = 'px-4 py-1.5 rounded-full text-xs font-bold text-zinc-400 hover:text-white transition';
+      yearlyBtn.className = 'px-3.5 py-1.5 rounded-md text-xs font-semibold bg-white text-zinc-950 transition';
+      monthlyBtn.className = 'px-3.5 py-1.5 rounded-md text-xs font-semibold text-zinc-400 hover:text-white transition';
       proPrice.textContent = '$149';
       proPeriod.textContent = '/ year';
       teamPrice.textContent = '$380';
       teamPeriod.textContent = '/ year';
     });
 
-    // Razorpay Checkout Trigger
+    // Razorpay Checkout
     function startRazorpayCheckout(planName, amountInCents) {
       if (RAZORPAY_KEY_ID.includes('REPLACE_WITH_YOUR_KEY')) {
-        // Opens license modal so you can test or wire your Razorpay Key ID
         document.getElementById('licenseModal').classList.remove('hidden');
         return;
       }
-
-      const options = {
+      const rzp = new Razorpay({
         key: RAZORPAY_KEY_ID,
         amount: amountInCents,
         currency: 'USD',
@@ -420,32 +572,23 @@
           isPro = true;
           localStorage.setItem('docsplit_pro_active', 'true');
           updatePlanUI();
-          alert('Payment successful! Pro Unlimited is now unlocked on this browser.');
         },
-        theme: { color: '#6366F1' }
-      };
-      const rzp = new Razorpay(options);
+        theme: { color: '#10B981' }
+      });
       rzp.open();
     }
 
     document.getElementById('buyProBtn').addEventListener('click', () => {
-      const amount = billingCycle === 'monthly' ? 1900 : 14900;
-      startRazorpayCheckout('Pro Unlimited', amount);
+      startRazorpayCheckout('Pro Unlimited', billingCycle === 'monthly' ? 1900 : 14900);
     });
-
     document.getElementById('buyTeamBtn').addEventListener('click', () => {
-      const amount = billingCycle === 'monthly' ? 4900 : 38000;
-      startRazorpayCheckout('3PL & Team', amount);
+      startRazorpayCheckout('3PL & Team', billingCycle === 'monthly' ? 4900 : 38000);
     });
 
-    // License Modal Controls
+    // License Modal
     const licenseModal = document.getElementById('licenseModal');
-    document.getElementById('openLicenseModalBtn').addEventListener('click', () => {
-      licenseModal.classList.remove('hidden');
-    });
-    document.getElementById('closeLicenseModalBtn').addEventListener('click', () => {
-      licenseModal.classList.add('hidden');
-    });
+    document.getElementById('openLicenseModalBtn').addEventListener('click', () => licenseModal.classList.remove('hidden'));
+    document.getElementById('closeLicenseModalBtn').addEventListener('click', () => licenseModal.classList.add('hidden'));
     document.getElementById('activateKeyBtn').addEventListener('click', () => {
       const key = document.getElementById('licenseKeyInput').value.trim().toUpperCase();
       if (key.startsWith('DOCSPLIT-')) {
@@ -454,22 +597,36 @@
         licenseModal.classList.add('hidden');
         updatePlanUI();
       } else {
-        alert('Invalid key format. Try DOCSPLIT-PRO-2026 to test Pro mode.');
+        alert('Invalid key. Use DOCSPLIT-PRO-2026 to test Pro Unlimited.');
       }
     });
 
-    // Drag & Drop Handlers
+    // Preview Modal
+    const previewModal = document.getElementById('previewModal');
+    const previewFrame = document.getElementById('previewFrame');
+    const previewModalTitle = document.getElementById('previewModalTitle');
+    let activePreviewUrl = null;
+
+    document.getElementById('closePreviewModalBtn').addEventListener('click', () => {
+      previewModal.classList.add('hidden');
+      if (activePreviewUrl) {
+        URL.revokeObjectURL(activePreviewUrl);
+        activePreviewUrl = null;
+      }
+    });
+
+    // File Upload Handlers
     dropZone.addEventListener('click', () => fileInput.click());
     dropZone.addEventListener('dragover', (e) => {
       e.preventDefault();
-      dropZone.classList.add('border-indigo-400', 'bg-white/[0.03]');
+      dropZone.classList.add('border-emerald-500', 'bg-elevated');
     });
     dropZone.addEventListener('dragleave', () => {
-      dropZone.classList.remove('border-indigo-400', 'bg-white/[0.03]');
+      dropZone.classList.remove('border-emerald-500', 'bg-elevated');
     });
     dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
-      dropZone.classList.remove('border-indigo-400', 'bg-white/[0.03]');
+      dropZone.classList.remove('border-emerald-500', 'bg-elevated');
       const file = e.dataTransfer.files[0];
       if (file && file.type === 'application/pdf') handleFile(file);
     });
@@ -478,99 +635,90 @@
       if (file) handleFile(file);
     });
 
-    prefixInput.addEventListener('input', () => {
-      if (pageTexts.length > 0) buildGroupsAndRender();
-    });
-    suffixInput.addEventListener('input', () => {
-      if (pageTexts.length > 0) buildGroupsAndRender();
-    });
-    groupConsecutive.addEventListener('change', () => {
-      if (pageTexts.length > 0) buildGroupsAndRender();
-    });
-
     async function handleFile(file) {
       currentFileName = file.name.replace(/\.pdf$/i, '');
       statusBox.classList.remove('hidden');
       spinner.classList.remove('hidden');
       resultsSection.classList.add('hidden');
-      statusText.textContent = `Reading ${file.name}...`;
+      statusText.textContent = `Loading ${file.name}...`;
 
       const arrayBuffer = await file.arrayBuffer();
       currentPdfBytes = new Uint8Array(arrayBuffer);
 
-      const loadingTask = pdfjsLib.getDocument({ data: currentPdfBytes.slice() });
-      const pdfDoc = await loadingTask.promise;
+      const pdfDoc = await pdfjsLib.getDocument({ data: currentPdfBytes.slice() }).promise;
       const totalPages = pdfDoc.numPages;
       pageCountBadge.textContent = `${totalPages} pages`;
       pageTexts = [];
 
       for (let i = 1; i <= totalPages; i++) {
-        statusText.textContent = `Scanning page ${i} of ${totalPages}...`;
+        statusText.textContent = `Extracting page ${i} of ${totalPages}...`;
         const page = await pdfDoc.getPage(i);
         const textContent = await page.getTextContent();
-        const text = textContent.items.map((item) => item.str).join(' ');
-        pageTexts.push(text);
+        pageTexts.push(textContent.items.map((item) => item.str).join(' '));
       }
 
       spinner.classList.add('hidden');
-      statusText.textContent = `Scanned ${totalPages} pages successfully.`;
+      statusText.textContent = `Processed ${totalPages} pages.`;
       buildGroupsAndRender();
     }
 
-    function extractPONumber(text) {
-      const customerPoMatch = text.match(/Customer\s*PO\s*[:|#-]?\s*([A-Z0-9-]{5,20})/i);
-      if (customerPoMatch && customerPoMatch[1]) return customerPoMatch[1].trim();
-
-      const genericPoMatch = text.match(/\b(?:P\.?O\.?\s*(?:Number|No|#)?|Order\s*(?:Number|No|#)|Invoice\s*(?:Number|No|#))\s*[:|#-]?\s*([A-Z0-9-]{5,20})/i);
-      if (genericPoMatch && genericPoMatch[1]) return genericPoMatch[1].trim();
-
+    function extractIdentifier(text) {
+      if (activeMode === 'po') {
+        const m1 = text.match(/Customer\s*PO\s*[:|#-]?\s*([A-Z0-9-]{5,20})/i);
+        if (m1 && m1[1]) return m1[1].trim();
+        const m2 = text.match(/\bP\.?O\.?\s*(?:Number|No|#)?\s*[:|#-]?\s*([A-Z0-9-]{5,20})/i);
+        if (m2 && m2[1]) return m2[1].trim();
+      } else if (activeMode === 'inv') {
+        const m = text.match(/\b(?:Invoice|INV)\s*(?:Number|No|#)?\s*[:|#-]?\s*([A-Z0-9-]{4,20})/i);
+        if (m && m[1]) return m[1].trim();
+      } else if (activeMode === 'bol') {
+        const m = text.match(/\b(?:Tracking\s*(?:Numbers?|No|#)?|BOL|Bill\s*of\s*Lading|AWB|Waybill)\s*[:|#-]?\s*([A-Z0-9-]{6,26})/i);
+        if (m && m[1]) return m[1].trim();
+      } else if (activeMode === 'custom') {
+        const kw = customKeywordInput.value.trim();
+        if (kw) {
+          const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const m = text.match(new RegExp(escaped + '\\s*[:|#-]?\\s*([A-Z0-9-]{3,25})', 'i'));
+          if (m && m[1]) return m[1].trim();
+        }
+      }
       return null;
     }
 
-    function sanitizePart(str) {
-      return str.replace(/[^a-zA-Z0-9-]+/g, '_').replace(/^_+|_+$/g, '');
-    }
-
     function buildGroupsAndRender() {
-      const prefix = sanitizePart(prefixInput.value.trim());
-      const suffix = sanitizePart(suffixInput.value.trim());
-      const attachContinuation = groupConsecutive.checked;
-
+      const mergeSameId = groupMatchingToggle.checked;
       const groupsMap = new Map();
-      let lastPo = null;
+      let lastId = null;
 
       pageTexts.forEach((text, idx) => {
         const pageNum = idx + 1;
-        let po = extractPONumber(text);
+        let extracted = extractIdentifier(text);
 
-        if (po) {
-          lastPo = po;
-        } else if (attachContinuation && lastPo) {
-          po = lastPo;
+        if (extracted) {
+          lastId = extracted;
+        } else if (mergeSameId && lastId) {
+          extracted = lastId;
         } else {
-          po = `Page_${pageNum}`;
+          extracted = `Page_${pageNum}`;
         }
 
-        const cleanPo = sanitizePart(po);
-        if (!groupsMap.has(cleanPo)) {
-          const nameParts = [];
-          if (prefix) nameParts.push(prefix);
-          nameParts.push(cleanPo);
-          if (suffix) nameParts.push(suffix);
+        const cleanId = sanitizePart(extracted);
+        const groupKey = mergeSameId ? cleanId : `${cleanId}_p${pageNum}`;
 
-          groupsMap.set(cleanPo, {
-            po: cleanPo,
-            filename: `${nameParts.join('_')}.pdf`,
+        if (!groupsMap.has(groupKey)) {
+          groupsMap.set(groupKey, {
+            id: cleanId,
+            filename: formatOutputName(cleanId),
             pages: []
           });
         }
-        groupsMap.get(cleanPo).pages.push(pageNum);
+        groupsMap.get(groupKey).pages.push(pageNum);
       });
 
       const allGroups = Array.from(groupsMap.values());
       if (!isPro && allGroups.length > FREE_BATCH_LIMIT) {
         detectedGroups = allGroups.slice(0, FREE_BATCH_LIMIT);
-        limitBannerText.textContent = `Detected ${allGroups.length} POs in this PDF. Showing first ${FREE_BATCH_LIMIT} on Free tier—upgrade to Pro to export all ${allGroups.length} files.`;
+        limitBannerText.textContent = `Detected ${allGroups.length} documents. Showing first ${FREE_BATCH_LIMIT} on Starter tier—upgrade to export all ${allGroups.length} files.`;
         limitBanner.classList.remove('hidden');
       } else {
         detectedGroups = allGroups;
@@ -586,23 +734,30 @@
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-white/[0.02] transition';
         tr.innerHTML = `
-          <td class="py-3 px-4 font-mono text-indigo-300">
+          <td class="py-3 px-4 font-mono">
             <input
               type="text"
               value="${group.filename}"
               data-index="${index}"
-              class="filename-edit bg-obsidian border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white w-full max-w-xs focus:outline-none focus:border-indigo-500"
+              class="filename-edit bg-canvas hairline rounded-md px-2.5 py-1.5 text-xs text-white w-full max-w-xs focus:outline-none focus:border-emerald-500"
             />
           </td>
-          <td class="py-3 px-4 font-mono text-xs text-zinc-400">${group.po}</td>
+          <td class="py-3 px-4 font-mono text-xs text-zinc-400">${group.id}</td>
           <td class="py-3 px-4 text-zinc-300 text-xs">${group.pages.join(', ')} (${group.pages.length} pg)</td>
-          <td class="py-3 px-4 text-right">
+          <td class="py-3 px-4 text-right space-x-1.5">
             <button
               type="button"
               data-index="${index}"
-              class="single-dl-btn text-xs px-3 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.14] text-white font-semibold transition"
+              class="preview-btn text-xs px-2.5 py-1.5 rounded-md bg-elevated hover:bg-white/10 hairline text-zinc-300 font-medium transition"
             >
-              Download PDF
+              Preview
+            </button>
+            <button
+              type="button"
+              data-index="${index}"
+              class="single-dl-btn text-xs px-3 py-1.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-semibold transition"
+            >
+              Download
             </button>
           </td>
         `;
@@ -613,31 +768,41 @@
         input.addEventListener('change', (e) => {
           const idx = Number(e.target.dataset.index);
           let val = e.target.value.trim();
-          if (!val) val = `${detectedGroups[idx].po}.pdf`;
+          if (!val) val = formatOutputName(detectedGroups[idx].id);
           if (!val.toLowerCase().endsWith('.pdf')) val += '.pdf';
           detectedGroups[idx].filename = val;
           e.target.value = val;
         });
       });
 
+      document.querySelectorAll('.preview-btn').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          const group = detectedGroups[Number(e.target.dataset.index)];
+          const bytes = await createSplitPdf(group.pages);
+          if (activePreviewUrl) URL.revokeObjectURL(activePreviewUrl);
+          activePreviewUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+          previewModalTitle.textContent = group.filename;
+          previewFrame.src = activePreviewUrl;
+          previewModal.classList.remove('hidden');
+        });
+      });
+
       document.querySelectorAll('.single-dl-btn').forEach((btn) => {
         btn.addEventListener('click', async (e) => {
-          const idx = Number(e.target.dataset.index);
-          const group = detectedGroups[idx];
+          const group = detectedGroups[Number(e.target.dataset.index)];
           const bytes = await createSplitPdf(group.pages);
           triggerDownload(new Blob([bytes], { type: 'application/pdf' }), group.filename);
         });
       });
 
-      summaryText.textContent = `Showing ${detectedGroups.length} of ${totalDetected} detected POs across ${pageTexts.length} pages.`;
+      summaryText.textContent = `Ready: ${detectedGroups.length} of ${totalDetected} split files (${pageTexts.length} total pages).`;
       resultsSection.classList.remove('hidden');
     }
 
     async function createSplitPdf(pageNumbers) {
       const srcDoc = await PDFLib.PDFDocument.load(currentPdfBytes);
       const outDoc = await PDFLib.PDFDocument.create();
-      const zeroBasedIndices = pageNumbers.map((p) => p - 1);
-      const copiedPages = await outDoc.copyPages(srcDoc, zeroBasedIndices);
+      const copiedPages = await outDoc.copyPages(srcDoc, pageNumbers.map((p) => p - 1));
       copiedPages.forEach((page) => outDoc.addPage(page));
       return await outDoc.save();
     }
@@ -652,6 +817,16 @@
       a.remove();
       URL.revokeObjectURL(url);
     }
+
+    downloadCsvBtn.addEventListener('click', () => {
+      if (!detectedGroups.length) return;
+      const rows = [['Output_Filename', 'Extracted_ID', 'Pages', 'Page_Count']];
+      detectedGroups.forEach((g) => {
+        rows.push([g.filename, g.id, `"${g.pages.join(', ')}"`, g.pages.length]);
+      });
+      const csvContent = rows.map((r) => r.join(',')).join('\n');
+      triggerDownload(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }), `${currentFileName}_manifest.csv`);
+    });
 
     downloadZipBtn.addEventListener('click', async () => {
       if (!detectedGroups.length) return;
@@ -668,7 +843,7 @@
         triggerDownload(zipBlob, `${currentFileName}_split.zip`);
       } finally {
         downloadZipBtn.disabled = false;
-        downloadZipBtn.textContent = 'Download ZIP Archive';
+        downloadZipBtn.textContent = 'Download All (.ZIP)';
       }
     });
   </script>
