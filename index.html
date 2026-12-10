@@ -15,4 +15,347 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased">
 
   <!-- Header -->
-  <header class="border-b border-slate-800 bg-slate-900
+  <header class="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/30">
+          DS
+        </div>
+        <span class="font-bold text-lg tracking-tight text-white">DocSplit <span class="text-indigo-400">Pro</span></span>
+      </div>
+      <div class="flex items-center gap-3 text-xs text-slate-400">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          100% Local Browser Processing
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">
+        Split Bulk PDFs by PO or Reference Number
+      </h1>
+      <p class="text-slate-400 text-sm sm:text-base">
+        Upload multi-page packing lists, invoices, or BOLs. Pages are grouped and renamed automatically in your browser—files never leave your computer.
+      </p>
+    </div>
+
+    <!-- Configuration Bar -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div>
+        <label for="prefixInput" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">
+          Reference Prefix (Optional)
+        </label>
+        <input
+          id="prefixInput"
+          type="text"
+          placeholder="e.g. PO, INV, SO (or leave blank)"
+          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+        />
+      </div>
+      <div>
+        <label for="regexInput" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">
+          Match Pattern (Regex)
+        </label>
+        <input
+          id="regexInput"
+          type="text"
+          value="(?:PO|P\.O\.|Order|Invoice|INV|Ref)[#:\s-]*([A-Z0-9-]{4,20})"
+          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:outline-none focus:border-indigo-500"
+        />
+      </div>
+      <div class="flex flex-col justify-end">
+        <label class="inline-flex items-center gap-2.5 text-sm text-slate-300 cursor-pointer py-2">
+          <input id="groupConsecutive" type="checkbox" checked class="w-4 h-4 rounded bg-slate-950 border-slate-700 text-indigo-600 focus:ring-indigo-500" />
+          <span>Attach continuation pages without PO</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Dropzone -->
+    <div
+      id="dropZone"
+      class="border-2 border-dashed border-slate-700 hover:border-indigo-500 bg-slate-900/50 rounded-2xl p-10 text-center cursor-pointer transition-colors"
+    >
+      <input id="fileInput" type="file" accept="application/pdf" class="hidden" />
+      <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-8m0 0-3 3m3-3 3 3M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1" />
+        </svg>
+      </div>
+      <p class="text-base font-semibold text-white mb-1">Drop your bulk PDF here, or click to browse</p>
+      <p class="text-xs text-slate-400">Supports multi-page packing lists, customs invoices, and manifests</p>
+    </div>
+
+    <!-- Status / Progress -->
+    <div id="statusBox" class="hidden mt-6 bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div id="spinner" class="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+        <span id="statusText" class="text-sm text-slate-200">Scanning PDF pages...</span>
+      </div>
+      <span id="pageCountBadge" class="text-xs font-mono text-slate-400"></span>
+    </div>
+
+    <!-- Preview & Download Section -->
+    <div id="resultsSection" class="hidden mt-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-white">Detected Document Groups</h2>
+          <p id="summaryText" class="text-xs text-slate-400"></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button
+            id="reprocessBtn"
+            type="button"
+            class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition"
+          >
+            Re-scan with Current Pattern
+          </button>
+          <button
+            id="downloadZipBtn"
+            type="button"
+            class="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 transition"
+          >
+            Download All as ZIP
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400 bg-slate-950/60">
+              <th class="py-3 px-4">Output Filename</th>
+              <th class="py-3 px-4">Pages</th>
+              <th class="py-3 px-4 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="groupsTableBody" class="divide-y divide-slate-800 text-sm"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+    DocSplit Pro &bull; Client-side PDF splitting for warehouse, 3PL, and freight operations.
+  </footer>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const statusBox = document.getElementById('statusBox');
+    const statusText = document.getElementById('statusText');
+    const spinner = document.getElementById('spinner');
+    const pageCountBadge = document.getElementById('pageCountBadge');
+    const resultsSection = document.getElementById('resultsSection');
+    const summaryText = document.getElementById('summaryText');
+    const groupsTableBody = document.getElementById('groupsTableBody');
+    const downloadZipBtn = document.getElementById('downloadZipBtn');
+    const reprocessBtn = document.getElementById('reprocessBtn');
+    const prefixInput = document.getElementById('prefixInput');
+    const regexInput = document.getElementById('regexInput');
+    const groupConsecutive = document.getElementById('groupConsecutive');
+
+    let currentPdfBytes = null;
+    let currentFileName = 'document.pdf';
+    let pageTexts = [];
+    let detectedGroups = [];
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-indigo-500', 'bg-slate-900');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-indigo-500', 'bg-slate-900');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-indigo-500', 'bg-slate-900');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type === 'application/pdf') handleFile(file);
+    });
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) handleFile(file);
+    });
+    reprocessBtn.addEventListener('click', () => {
+      if (pageTexts.length > 0) buildGroupsAndRender();
+    });
+
+    async function handleFile(file) {
+      currentFileName = file.name.replace(/\.pdf$/i, '');
+      statusBox.classList.remove('hidden');
+      spinner.classList.remove('hidden');
+      resultsSection.classList.add('hidden');
+      statusText.textContent = `Reading ${file.name}...`;
+
+      const arrayBuffer = await file.arrayBuffer();
+      currentPdfBytes = new Uint8Array(arrayBuffer);
+
+      const loadingTask = pdfjsLib.getDocument({ data: currentPdfBytes.slice() });
+      const pdfDoc = await loadingTask.promise;
+      const totalPages = pdfDoc.numPages;
+      pageCountBadge.textContent = `${totalPages} pages`;
+      pageTexts = [];
+
+      for (let i = 1; i <= totalPages; i++) {
+        statusText.textContent = `Extracting text from page ${i} of ${totalPages}...`;
+        const page = await pdfDoc.getPage(i);
+        const textContent = await page.getTextContent();
+        const text = textContent.items.map((item) => item.str).join(' ');
+        pageTexts.push(text);
+      }
+
+      spinner.classList.add('hidden');
+      statusText.textContent = `Finished scanning ${totalPages} pages.`;
+      buildGroupsAndRender();
+    }
+
+    function sanitizeFilename(name) {
+      return name.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^_+|_+$/g, '') || 'Document';
+    }
+
+    function buildGroupsAndRender() {
+      let regex;
+      try {
+        regex = new RegExp(regexInput.value, 'i');
+      } catch (err) {
+        alert('Invalid regular expression pattern: ' + err.message);
+        return;
+      }
+
+      const customPrefix = prefixInput.value.trim();
+      const attachContinuation = groupConsecutive.checked;
+      const groupsMap = new Map();
+      let lastKey = null;
+
+      pageTexts.forEach((text, idx) => {
+        const pageNum = idx + 1;
+        const match = text.match(regex);
+        let key = null;
+
+        if (match) {
+          const captured = (match[1] || match[0]).trim();
+          key = customPrefix ? `${customPrefix}_${captured}` : captured;
+          lastKey = key;
+        } else if (attachContinuation && lastKey) {
+          key = lastKey;
+        } else {
+          key = `Unmatched_Page_${pageNum}`;
+        }
+
+        const safeKey = sanitizeFilename(key);
+        if (!groupsMap.has(safeKey)) {
+          groupsMap.set(safeKey, []);
+        }
+        groupsMap.get(safeKey).push(pageNum);
+      });
+
+      detectedGroups = Array.from(groupsMap.entries()).map(([name, pages]) => ({
+        filename: `${name}.pdf`,
+        pages
+      }));
+
+      renderGroups();
+    }
+
+    function renderGroups() {
+      groupsTableBody.innerHTML = '';
+      detectedGroups.forEach((group, index) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/40';
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-mono text-indigo-300">
+            <input
+              type="text"
+              value="${group.filename}"
+              data-index="${index}"
+              class="filename-edit bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-xs text-white w-full max-w-xs focus:outline-none focus:border-indigo-500"
+            />
+          </td>
+          <td class="py-3 px-4 text-slate-300 text-xs">${group.pages.join(', ')} (${group.pages.length} pg)</td>
+          <td class="py-3 px-4 text-right">
+            <button
+              type="button"
+              data-index="${index}"
+              class="single-dl-btn text-xs px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium"
+            >
+              Download PDF
+            </button>
+          </td>
+        `;
+        groupsTableBody.appendChild(tr);
+      });
+
+      document.querySelectorAll('.filename-edit').forEach((input) => {
+        input.addEventListener('change', (e) => {
+          const idx = Number(e.target.dataset.index);
+          let val = e.target.value.trim();
+          if (!val.toLowerCase().endsWith('.pdf')) val += '.pdf';
+          detectedGroups[idx].filename = val;
+          e.target.value = val;
+        });
+      });
+
+      document.querySelectorAll('.single-dl-btn').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          const idx = Number(e.target.dataset.index);
+          const group = detectedGroups[idx];
+          const bytes = await createSplitPdf(group.pages);
+          triggerDownload(new Blob([bytes], { type: 'application/pdf' }), group.filename);
+        });
+      });
+
+      summaryText.textContent = `${detectedGroups.length} split PDF files ready from ${pageTexts.length} total pages.`;
+      resultsSection.classList.remove('hidden');
+    }
+
+    async function createSplitPdf(pageNumbers) {
+      const srcDoc = await PDFLib.PDFDocument.load(currentPdfBytes);
+      const outDoc = await PDFLib.PDFDocument.create();
+      const zeroBasedIndices = pageNumbers.map((p) => p - 1);
+      const copiedPages = await outDoc.copyPages(srcDoc, zeroBasedIndices);
+      copiedPages.forEach((page) => outDoc.addPage(page));
+      return await outDoc.save();
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    downloadZipBtn.addEventListener('click', async () => {
+      if (!detectedGroups.length) return;
+      downloadZipBtn.disabled = true;
+      downloadZipBtn.textContent = 'Building ZIP...';
+
+      try {
+        const zip = new JSZip();
+        for (const group of detectedGroups) {
+          const pdfBytes = await createSplitPdf(group.pages);
+          zip.file(group.filename, pdfBytes);
+        }
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        triggerDownload(zipBlob, `${currentFileName}_split.zip`);
+      } finally {
+        downloadZipBtn.disabled = false;
+        downloadZipBtn.textContent = 'Download All as ZIP';
+      }
+    });
+  </script>
+</body>
+</html>
