@@ -563,33 +563,34 @@
       teamPeriod.textContent = '/ year';
     });
 
-    // Razorpay Checkout
-    function startRazorpayCheckout(planName, amountInCents) {
-      if (RAZORPAY_KEY_ID.includes('REPLACE_WITH_YOUR_KEY')) {
-        document.getElementById('licenseModal').classList.remove('hidden');
+    // Razorpay Payment Links (International USD)
+    const RAZORPAY_PAYMENT_LINKS = {
+      pro_monthly: 'https://rzp.io/l/PASTE_YOUR_19_USD_LINK_HERE',
+      team_monthly: 'https://rzp.io/l/PASTE_YOUR_49_USD_LINK_HERE',
+      // Paste your $149 and $380 links here later once Razorpay raises your limit:
+      pro_yearly: '',
+      team_yearly: ''
+    };
+
+    function openPlanCheckout(planKey, planLabel) {
+      const url = RAZORPAY_PAYMENT_LINKS[`${planKey}_${billingCycle}`];
+      if (url) {
+        window.open(url, '_blank', 'noopener,noreferrer');
         return;
       }
-      const rzp = new Razorpay({
-        key: RAZORPAY_KEY_ID,
-        amount: amountInCents,
-        currency: 'USD',
-        name: 'DocSplit Pro',
-        description: `${planName} (${billingCycle})`,
-        handler: function () {
-          isPro = true;
-          localStorage.setItem('docsplit_pro_active', 'true');
-          updatePlanUI();
-        },
-        theme: { color: '#10B981' }
-      });
-      rzp.open();
+      // Temporary email fallback when Yearly is selected before $149/$380 links are added
+      const subject = encodeURIComponent(`DocSplit Pro — ${planLabel} (${billingCycle})`);
+      const body = encodeURIComponent(
+        `Hi DocSplit Pro Team,\n\nI would like to activate the ${planLabel} (${billingCycle}) plan. Please send over the USD payment link.\n\nThanks!`
+      );
+      window.location.href = `mailto:support@docsplitpro.com?subject=${subject}&body=${body}`;
     }
 
     document.getElementById('buyProBtn').addEventListener('click', () => {
-      startRazorpayCheckout('Pro Unlimited', billingCycle === 'monthly' ? 1900 : 14900);
+      openPlanCheckout('pro', 'Pro Unlimited $149/yr');
     });
     document.getElementById('buyTeamBtn').addEventListener('click', () => {
-      startRazorpayCheckout('3PL & Team', billingCycle === 'monthly' ? 4900 : 38000);
+      openPlanCheckout('team', '3PL & Team $380/yr');
     });
 
     // License Modal
